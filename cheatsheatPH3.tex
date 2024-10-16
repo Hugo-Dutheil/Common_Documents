@@ -1,0 +1,88 @@
+\documentclass{article}
+\usepackage{graphicx} % Required for inserting images
+\usepackage{amsmath}
+\begin{document}
+\title{Cheat sheet electromag fluide}
+\author{hugo.dutheildelarochere}
+\date{August 2024}
+\maketitle
+
+\section{formules importantes}
+\subsection {Théorème de Gauss}
+\begin{equation}
+    \oint_S \vec{A} \cdot d\vec{s} = \int_V \nabla \cdot \vec{A} dV
+    \label{The. Gauss}
+\end{equation}
+\begin{equation}
+    \oint_S f d\vec{s} = \int_V \nabla f dV
+\end{equation}
+\subsection{Théorème de Stokes}
+\begin{equation}
+    \oint_C \vec{A} \cdot d\vec{l} = \int \nabla \times \vec{A} d\vec{s}
+\end{equation}
+\begin{equation}
+    \oint_C d d\vec{l} = - \int_S \nabla f \times d\vec{s}
+\end{equation}
+\section{Fluidique}
+\subsection{Equation de continuité}
+\begin{equation}
+    \frac{\partial \rho}{\partial t} + \nabla \cdot \left(\rho \vec{v}\right) = 0
+\end{equation}
+\subsection{Navier-Stokes}
+\begin{equation}
+    -\nabla P + \rho \vec{g} + \eta\nabla^2\vec{v} = \rho\frac{d\vec{v}}{dt}
+\end{equation}
+\subsection{Equation d'Euler pour fluides parfaits}
+\begin{equation}
+- \nabla P + \rho \vec{g} = \rho\frac{d\vec{v}}{dt}
+\end{equation}
+\begin{itemize}
+    \item P : pression [Pa]
+    \item $\vec{v}$ : vitesse [m/s]
+    \item $\rho$ : densité [kg/$m^3$]
+    \item $\eta$ : viscosité [Pa$\cdot$ s]
+    \item $\vec{g}$ : pesanteur [m/$s^2$]
+\end{itemize}
+\subsection {Equation de Bernouilli}
+Equation de Bernouilli (fluides parfaits et incompressible en écoulement stationnaire
+dans champ gravitationnelle constant dans la direction z) :
+\begin{equation}
+    \frac{1}{2}\rho v^2 + \rho g z + P = const
+\end{equation}
+\subsection{Vitesse d'une molécule}
+A travers l'énergie :
+\begin{equation}
+E = \frac{1}{2} m v^2 \hspace{2em} and \hspace{2em}
+E = \frac{3}{2} kT \implies
+v = \sqrt{\frac{3kT}{m}}
+\end{equation}
+\subsection{Force lié à une pression}
+Pour une pression appliqué sur une surface, la surface subit :
+\begin{equation}
+    \vec{F} = -P \cdot S \cdot \vec{n}
+\end{equation}
+Avec $\vec{n}$ étant un vecteur unitaire perpendiculaire à la surface. \\
+Et quand la pression provient d'une unité de volume :
+\begin{equation}
+    \vec{f} = - \nabla P
+\end{equation}
+De manière générale :
+\begin{equation}
+    d\vec{F} = - \nabla P dV \implies \vec{F} = -\int_V \nabla P dV = -\oint_S P d\vec{s}
+\end{equation}
+\subsection{Equilibre statique pour fluide incompressible}
+\begin{itemize}
+    \item Force de pesanteur par unité de volume: $\vec{f}_{ext} = \rho \vec{g}$
+    \item Fluide incompressible: $\rho = const$
+    \item Equilibre statique: $-\nabla P + \rho \vec{g} = 0$
+    \item Supposons: $\vec{g} = const = -g \vec{e}_z$T
+\end{itemize}
+\begin{align*}
+    &\implies \rho g \vec{e}_z = \nabla(\rho g z) \\
+    &\implies -\nabla P -\nabla(\rho g z) = 0  \\
+    &\implies \nabla(P + \rho g z) = 0 \implies \fbox{$P + \rho gz = const$} \\
+    \text{Si } &P(z=0) = P_0 \implies \fbox{$P(z) = P_0 - \rho gz$}
+\end{align*}
+On en déduit que la pression subit par un point ne dépend que de la hauteur de la colonne de fluide \textbf{SI IL EST INCOMPRESSIBLE}.
+
+\end{document}
