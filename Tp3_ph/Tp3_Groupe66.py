@@ -20,7 +20,7 @@ print(len(VerreDouble[0]), len(VerreDouble[1]), len(VerreDouble[2]), len(VerreDo
 print(np.shape(VerreDouble))
 doubleVitrage = [
     [26.5,26.9,27.1,27.4, 27.7,28.,28.3,28.7,28.9,29.1,29.4,29.7,29.8,30.,30.2,30.3,30.6,30.7,31.,31.1,31.2,31.3,31.4,31.7,31.8,31.9,32.1,32.2,32.3,32.4,32.6,32.7,32.8,32.9,32.9,33.,33.1,33.3,33.4,33.4,33.5],
-    [24.1,24.2,24.3,24.6,24.8,24.9,25.1,25.3,25.6,25.7,25.8,26.,26.3,26.4,26.6,26.7,26.8,27.1,27.2,27.3,27.6,27.7,27.8,27.8,28.1,28.2,28.3,28.4,28.6,28.7,28.8,28.9,28.9,39.1,29.2,29.3,29.4,29.5,29.5,29.6,29.7],
+    [24.1,24.2,24.3,24.6,24.8,24.9,25.1,25.3,25.6,25.7,25.8,26.,26.3,26.4,26.6,26.7,26.8,27.1,27.2,27.3,27.6,27.7,27.8,27.8,28.1,28.2,28.3,28.4,28.6,28.7,28.8,28.9,28.9,29.1,29.2,29.3,29.4,29.5,29.5,29.6,29.7],
     [22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,23.,23.,23.,23.,23.,23.,23.,23.,23.1,23.1,23.1],
     [22.9,22.9,22.9,22.9,22.9,22.9,22.9,22.9,23.,23.,23.,23.,23.,23.1,23.1,23.1,23.1,23.2,23.2,23.2,23.2,23.3,23.3,23.3,23.4,23.4,23.4,23.6,23.6,23.6,23.7,23.7,23.8,23.8,23.8,23.8,23.8,23.8,23.8,23.9,23.9]
 ]
@@ -68,5 +68,68 @@ VerreSeulGraph.set_ylabel(f'T [K]')
 VerreSeulGraph.grid(True)
 VerreSeulGraph.legend()
 
-plt.show
+fig, doubleVitrageGraph = plt.subplots(constrained_layout=True)
+doubleVitrageGraph.scatter(30*np.arange(1, len(doubleVitrage[0])+1), doubleVitrage[0], label=f'T1', s=10)
+doubleVitrageGraph.scatter(30*np.arange(1, len(doubleVitrage[0])+1), doubleVitrage[1], label=f'T2', s=10)
+doubleVitrageGraph.scatter(30*np.arange(1, len(doubleVitrage[0])+1), doubleVitrage[2], label=f'T3', s=10)
+doubleVitrageGraph.scatter(30*np.arange(1, len(doubleVitrage[0])+1), doubleVitrage[3], label=f'T4', s=10)
+doubleVitrageGraph.set_xlabel(f't [s]')
+doubleVitrageGraph.set_ylabel(f'T [K]')
+doubleVitrageGraph.grid(True)
+doubleVitrageGraph.legend()
 
+fig, aluminiumGraph= plt.subplots(constrained_layout=True)
+aluminiumGraph.scatter(30*np.arange(1, len(aluminium[0])+1), aluminium[0], label=f'T1', s=10)
+aluminiumGraph.scatter(30*np.arange(1, len(aluminium[0])+1), aluminium[1], label=f'T2', s=10)
+aluminiumGraph.scatter(30*np.arange(1, len(aluminium[0])+1), aluminium[2], label=f'T3', s=10)
+aluminiumGraph.scatter(30*np.arange(1, len(aluminium[0])+1), aluminium[3], label=f'T4', s=10)
+aluminiumGraph.set_xlabel(f't [s]')
+aluminiumGraph.set_ylabel(f'T [K]')
+aluminiumGraph.grid(True)
+aluminiumGraph.legend()
+
+
+fig, VerreDoubleGraph= plt.subplots(constrained_layout=True)
+VerreDoubleGraph.scatter(30*np.arange(1, len(VerreDouble[0])+1), VerreDouble[0], label=f'T1', s=10)
+VerreDoubleGraph.scatter(30*np.arange(1, len(VerreDouble[0])+1), VerreDouble[1], label=f'T2', s=10)
+VerreDoubleGraph.scatter(30*np.arange(1, len(VerreDouble[0])+1), VerreDouble[2], label=f'T3', s=10)
+VerreDoubleGraph.scatter(30*np.arange(1, len(VerreDouble[0])+1), VerreDouble[3], label=f'T4', s=10)
+VerreDoubleGraph.set_xlabel(f't [s]')
+VerreDoubleGraph.set_ylabel(f'T [K]')
+VerreDoubleGraph.grid(True)
+VerreDoubleGraph.legend()
+
+fig, cuivreBarGraph= plt.subplots(constrained_layout=True)
+cuivreBarGraph.scatter(30*np.arange(1, len(cuivreBar[0])+1), cuivreBar[0], label=f'T1', s=10)
+cuivreBarGraph.scatter(30*np.arange(1, len(cuivreBar[0])+1), cuivreBar[1], label=f'T2', s=10)
+cuivreBarGraph.set_xlabel(f't [s]')
+cuivreBarGraph.set_ylabel(f'T [K]')
+cuivreBarGraph.grid(True)
+cuivreBarGraph.legend()
+
+fig, laitonBarGraph= plt.subplots(constrained_layout=True)
+laitonBarGraph.scatter(30*np.arange(1, len(laitonBar[0])+1), laitonBar[0], label=f'T1', s=10)
+laitonBarGraph.scatter(30*np.arange(1, len(laitonBar[0])+1), laitonBar[1], label=f'T2', s=10)
+laitonBarGraph.set_xlabel(f't [s]')
+laitonBarGraph.set_ylabel(f'T [K]')
+laitonBarGraph.grid(True)
+laitonBarGraph.legend()
+
+
+fig, aluminiumBarGraph= plt.subplots(constrained_layout=True)
+aluminiumBarGraph.scatter(30*np.arange(1, len(aluminiumBar[0])+1), aluminiumBar[0], label=f'T1', s=10)
+aluminiumBarGraph.scatter(30*np.arange(1, len(aluminiumBar[0])+1), aluminiumBar[1], label=f'T2', s=10)
+aluminiumBarGraph.set_xlabel(f't [s]')
+aluminiumBarGraph.set_ylabel(f'T [K]')
+aluminiumBarGraph.grid(True)
+aluminiumBarGraph.legend()
+
+fig, acierBarGraph= plt.subplots(constrained_layout=True)
+acierBarGraph.scatter(30*np.arange(1, len(acierBar[0])+1), acierBar[0], label=f'T1', s=10)
+acierBarGraph.scatter(30*np.arange(1, len(acierBar[0])+1), acierBar[1], label=f'T2', s=10)
+acierBarGraph.set_xlabel(f't [s]')
+acierBarGraph.set_ylabel(f'T [K]')
+acierBarGraph.grid(True)
+acierBarGraph.legend()
+
+plt.show()

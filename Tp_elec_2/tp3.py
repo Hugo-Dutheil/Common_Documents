@@ -16,7 +16,7 @@ freq = np.array(data["frequence"], dtype=np.float32)
 Vin = data["Vin"]
 Vout = data["Vout"]
 
-gain = 10.*np.log(Vout/Vin)
+gain = 20.*np.log10(Vout/Vin)
 print(gain.shape)
 print(freq)
 
@@ -25,7 +25,7 @@ freq2 = data2["frequence1"]
 Vin2 = data2["Vin1"]
 Vout2 = data2["Vout1"]
 
-gain2 = 10.*np.log(Vout2/Vin2)
+gain2 = 20.*np.log10(Vout2/Vin2)
 
 R1=1000.
 R2=10000.
@@ -34,7 +34,7 @@ C1=10.**-5
 def funcTransTh(w) :
     return np.sqrt(((C1*R1*R3*w + C1*R2*R3*w)**2 + R3**2)/((C1*R1*R2*w)**2 + R2**2))
 vectFunc = np.vectorize(funcTransTh)
-ThCurve = 8.5*np.log(vectFunc(2.*np.pi*freq))
+ThCurve = 20.*np.log10(vectFunc(2.*np.pi*freq))
 fig, gain_freq = plt.subplots(constrained_layout=True)
 gain_freq.semilogx(freq, ThCurve, label=f'Theoretical curve')
 gain_freq.semilogx(freq, gain, 'x', label=f'Measured values')
@@ -42,12 +42,26 @@ gain_freq.set_xlabel(f'f [Hz]')
 gain_freq.set_ylabel(f'gain [dB]')
 gain_freq.grid(True)
 gain_freq.legend()
+R4=100.
+R5=10000.
+R6=10000.
+C2=2.2*10**-8
 
 def funcTransTh2(f):
-    return (np.sqrt((1.+4.84*(10**(-12))*(f**2))/(1. + 4.94*(10**(-8))*(f**2))))
-vectFunc2 = np.vectorize(funcTransTh2)
-ThCurve2 = 10.*np.log(vectFunc2(2*np.pi*freq2))
+    omega = 2.*np.pi*f
+    numerator_real = 1
+    numerator_imag = omega * R4 * C2
 
+    # Real and imaginary parts of the denominator: 1 + jωC2(R6 + R4)
+    denominator_real = 1
+    denominator_imag = omega * C2 * (R6 + R4)
+
+    # Compute the magnitude (norm) of the transfer function |H(ω)| = |numerator / denominator|
+    numerator_magnitude = np.sqrt(numerator_real**2 + numerator_imag**2)
+    denominator_magnitude = np.sqrt(denominator_real**2 + denominator_imag**2)
+    return (R6 / R5) * (numerator_magnitude / denominator_magnitude)
+funcVect2 = np.vectorize(funcTransTh2)
+ThCurve2 = 20.*np.log10(funcVect2(freq2))
 fig, gain_freq2 = plt.subplots(constrained_layout=True)
 gain_freq2.semilogx(freq2, gain2, 'x', label=f'Measured values')
 gain_freq2.semilogx(freq, ThCurve2, label=f'Theoretical curve')
