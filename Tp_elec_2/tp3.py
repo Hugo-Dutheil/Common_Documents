@@ -36,8 +36,8 @@ def funcTransTh(w) :
 vectFunc = np.vectorize(funcTransTh)
 ThCurve = 20.*np.log10(vectFunc(2.*np.pi*freq))
 fig, gain_freq = plt.subplots(constrained_layout=True)
-gain_freq.semilogx(freq, ThCurve, label=f'Theoretical curve')
-gain_freq.semilogx(freq, gain, 'x', label=f'Measured values')
+gain_freq.semilogx(freq, ThCurve, label=f'Valeurs théoriques')
+gain_freq.semilogx(freq, gain, 'x', label=f'Valeurs mesurées')
 gain_freq.set_xlabel(f'f [Hz]')
 gain_freq.set_ylabel(f'gain [dB]')
 gain_freq.grid(True)
@@ -62,26 +62,39 @@ def funcTransTh2(f):
 funcVect2 = np.vectorize(funcTransTh2)
 ThCurve2 = 20.*np.log10(funcVect2(freq2))
 fig, gain_freq2 = plt.subplots(constrained_layout=True)
-gain_freq2.semilogx(freq2, gain2, 'x', label=f'Measured values')
-gain_freq2.semilogx(freq, ThCurve2, label=f'Theoretical curve')
+gain_freq2.semilogx(freq2, gain2, 'x', label=f'Valeurs mesurées')
+gain_freq2.semilogx(freq, ThCurve2, label=f'Valeurs théoriques')
 gain_freq2.set_xlabel(f'f [Hz]')
 gain_freq2.set_ylabel(f'gain [dB]')
 gain_freq2.grid(True)
 gain_freq2.legend()
 
 #passe bande :
-freqPB = [1,2,5,10,20,50,100,200,500,1000,2000,3000,4000,5000,8000,15000,20000,25000,30000,40000,50000,60000,70000,80000,90000,100000,120000,
-140000,160000,180000,200000,250000,300000,350000,400000,450000,500000,550000,600000,700000,800000,900000,1000000,2000000]
-gainPB = [-30,-25.7,-20,-15.68,-12.48,-10.68,-10.28,-9.99,-8.98,-7.3,-5.62,-5.06,-4.83,-4.72,-4.63,-4.74,-4.91,-5.12,-5.36,-5.94,
--6.57,-7.24,-7.88,-8.49,-9.06,-9.59,-10.45,-11.14,-11.71,-12.24,-12.93,-15.07,-17.51,-21,-24.91,-27.22,-28.9,-30.03,-30.93,-32.24,
--33.16,-33.64,-33.9,-34.4]
-def restabalize(x):
-    return 20.*np.log10((np.exp(x/10.))/0.2)
-restabalizer = np.vectorize(restabalize)
-gainPB = restabalizer(gainPB)
-print(len(freqPB), len(gainPB))
+freqPB = [1, 5., 10., 20., 40., 80., 160., 320.,640., 1280.,2500., 5000., 10000., 20000., 40000., 80000., 160000]
+gainPB = [2., 10.5, 15.3, 19., 20., 20.4, 20.3, 20.,19., 15., 9., 6.8, -1.8, -7.8, -12.4, -17.8, -20.2]
+# def restabalize(x):
+#     return 20.*np.log10((np.exp(x/10.))/0.2)
+# restabalizer = np.vectorize(restabalize)
+# gainPB = restabalizer(gainPB)
+# print(len(freqPB), len(gainPB))
+R1:float = 1000.
+R2:float = 10000.
+R3:float = 10000.
+R4:float = 100.
+R5:float = 10000.
+R6:float = 10000.
+
+C1:float = 10.**-5
+C2:float = 22. * (10.**-9)
+
+def gainThPB(f) :
+    w = 2.* np.pi * f
+    return np.sqrt( ((C2*R4*w)**2 + 1.)*((C1*w*(R1+R2))**2 + 1.) / (((C1*R1*w)**2 + 1.) * ((C2*w*(R4+R6))**2 + 1.))  )
+gainizedPB = np.vectorize(gainThPB)
+ZegainThPB = 20.*np.log10(gainizedPB(freqPB))
 fig, gainPBGraph = plt.subplots(constrained_layout=True)
 gainPBGraph.semilogx(freqPB, gainPB, 'x', label=f'Measured values')
+gainPBGraph.semilogx(freqPB, ZegainThPB, label=f'gain théorique')
 gainPBGraph.set_xlabel(f'f [Hz]')
 gainPBGraph.set_ylabel(f'gain [dB]')
 gainPBGraph.grid(True)
