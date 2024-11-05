@@ -1,0 +1,26 @@
+{
+  "manifest_version": 2,
+  "version": "1.0",
+  "name": "Custom firefox Theme",
+  "description": "Custom theme with GIF and dark bg",
+  "author": "Blugo",
+  "applications": {
+    "gecko": {
+      "id": "bigDaddy@yourMoms.com",
+      "strict_min_version": "91.0"
+    }
+  },
+  "theme": {
+    "images": {
+      "theme_frame": "images/calciferCropped.gif"
+    },
+    "colors": {
+      "frame": [255, 255, 255],
+      "tab_background_text": [0, 0, 0]
+    },
+    "properties": {
+      "additional_backgrounds_alignment": ["center top"],
+      "additional_background_tiling": "repeat"
+    }
+  }
+}
