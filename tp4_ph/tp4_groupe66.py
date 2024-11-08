@@ -1,0 +1,93 @@
+import numpy as np
+import matplotlib.pyplot as plt
+
+params = {'legend.fontsize': 'XX-large',
+          'axes.labelsize': 'XX-large',
+          'axes.titlesize':'XX-large',
+          'xtick.labelsize':'XX-large',
+          'ytick.labelsize':'XX-large'}
+plt.rcParams.update(params)
+
+t_ambiant = 23. + 273.15
+pressionAmbiante = 981. #hPa
+
+#experience 1
+Vinput = 104.
+#en mV
+Vin = np.array([0.0245, 0.0250, 0.0279, 0.0291, 0.0307, 0.0327, 0.0345, 0.0362, 0.038, 0.0398, 0.0418, 0.0439, 0.0463, 0.049, 0.0447, 0.04, 0.0466, 0.0496, 0.0478])
+Vp = np.array([0.118, 0.2, 0.295, 0.42, 0.572, 0.745, 0.913, 1.175, 1.425, 1.7215, 2.066, 2.436, 2.852, 3.279, 3.749, 5.27, 6.29, 7.25, 8.27])
+Vout = np.array([0.0252, 0.0271, 0.0283, 0.0301, 0.032, 0.0344, 0.363, 0.0393, 0.0418, 0.0445, 0.0475, 0.051, 0.0532, 0.0557, 0.0563, 0.0532, 0.0612, 0.065, 0.0643])
+
+VinD = np.array([0.503, 0.563, 0.0557, 0.0561, 0.0545, 0.0529, 0.0505, 0.0489, 0.0455, 0.0432, 0.0418, 0.0399, 0.0382, 0.0359, 0.035, 0.0308, 0.0273, 0.0233, 0.0167])
+VpD = np.array([5.92, 4.361, 3.258, 2.6505, 2.149, 1.694, 1.364, 1.087, 0.817, 0.625, 0.495, 0.383, 0.2875, 0.22, 0.166, 0.127, 0.0932, 0.0662, 0.0455])
+VoutD = np.array([0.0623, 0.062, 0.0613, 0.0593, 0.0575, 0.056, 0.0532, 0.0499, 0.0466, 0.0442, 0.0419, 0.0403, 0.0384, 0.0361, 0.0337, 0.0309, 0.0273, 0.0233, 0.0166])
+
+tempCN = np.array([75.5, 124.4, 174.6, 226., 275., 326., 375., 429., 478., 527., 577.2, 626.2, 676., 725.3, 775.2, 836., 880.2, 928.9, 977.8])
+tempCN += 273.15
+
+tempCND = np.array([971., 918., 868.7, 819.2, 773.2, 724.2, 672.5, 625.3, 572.2, 521.3, 473., 423.2, 371.6, 325.2, 274.2, 225.1, 174.9, 125.2, 74.6])
+tempCND += 273.15
+
+#experience 2
+
+tempA_in = np.array([32.2, 31.9, 31.7, 31.4, 31.1, 30.9, 30.6, 30.4, 30.1, 29.9, 29.7, 29.5, 29.4, 29.2, 29., 28.8, 28.7, 28.5, 28.4, 28.3])
+tempA_out = np.array([22.2,22.3,22.3,22.4,22.5,22.5,22.5,22.6,22.7, 22.8,22.8,22.8,22.9,23.,23.,23.1,23.2,23.2,23.3,23.3])
+
+tempAg_in = np.array([31.6,31.5,31.5,31.5,31.4,31.3,31.3,31.2,31.2,31.1,31.1,31.,31.,30.9,30.9,30.8, 30.8,30.8,30.7,30.7])
+tempAg_out = np.array([21.9,22.,22.,22.,22.,22.1, 22.1,22.2,22.2,22.3,22.3,22.3,22.4,22.4,22.5,22.5,22.6,22.6,22.6,22.7])
+
+tempV_in = np.array([33.6,33.3,32.8,32.8,32.6,32.3,32.,31.8,31.6,31.4,31.2,31.,30.8,30.6,30.4,30.1,30.,29.9,29.7,29.6])
+tempV_out = np.array([22.,22.,22.,22.1,22.2,22.2,22.3,22.3,22.4,22.4,22.5,22.5,22.5,22.6,22.7,22.7,22.8,22.8,22.8,22.9])
+
+print(tempA_in.size, tempA_out.size, tempAg_in.size, tempAg_out.size, tempV_in.size, tempV_out.size)
+
+times = 5.*np.arange(0, 20)
+print(times.size)
+
+TempErrorCN = 1.
+TensionErrorCN = 0.1
+
+fig, TensionCN = plt.subplots(constrained_layout=True)
+TensionCN.errorbar(tempCN **4-t_ambiant**4, Vp, label=f'Rising', fmt = 'x', capsize=5, xerr=TempErrorCN, yerr=TensionErrorCN, c='b')
+TensionCN.errorbar(tempCND**4 -t_ambiant**4, VpD, label=f'Decreasing', fmt = '+', capsize=5, xerr=TempErrorCN, yerr=TensionErrorCN, c='r')
+TensionCN.set_xlabel(f'T [K]')
+TensionCN.set_ylabel(f'V [V]')
+TensionCN.grid(True)
+TensionCN.legend()
+
+#fit rising temp
+coeffR = np.polyfit(tempCN**4 - t_ambiant**4, Vp, 1)
+fitR = coeffR[0]*(tempCN**4 -t_ambiant**4) + coeffR[1]
+#fitR = coeffR[0]*(tempCN**4) + coeffR[1]*(tempCN**3) + coeffR[2]*(tempCN**2) + coeffR[3]*(tempCN) + coeffR[4]
+TensionCN.plot(tempCN**4 -t_ambiant**4, fitR, c='b')
+print(f'premier fit ', coeffR)
+
+coeffRD = np.polyfit(tempCND**4 - t_ambiant**4, VpD, 1)
+fitRD = coeffRD[0]*(tempCND**4 -t_ambiant**4) + coeffRD[1]
+#fitRD = coeffRD[0]*(tempCND**4) + coeffRD[1]*(tempCND**3) + coeffRD[2]*(tempCND**2) + coeffRD[3]*(tempCND) + coeffRD[4]
+TensionCN.plot(tempCND**4 -t_ambiant**4, fitRD, c='r')
+print(f'second fit ', coeffRD)
+"""
+S1 = #surface de detectuib
+Sd = #surface du diaphragme
+xd = 44. #distance du diaphragm au détécteur
+sigma = #puissance du four...?
+
+def thVal(T) :
+    return S1*Sd*sigma*(T**4 - t_ambiant**4)/(2.*np.pi*xd)
+"""
+
+
+TempError = 0
+
+spherique, temp_temps = plt.subplots(constrained_layout=True)
+temp_temps.errorbar(times, (tempA_in - tempA_out)/tempA_out, yerr=TempError, fmt='x', capsize=5, label=f'Air filled' )
+temp_temps.errorbar(times, (tempAg_in - tempAg_out)/tempAg_out, yerr=TempError, fmt='x', capsize=5, label=f'Siler coated' )
+temp_temps.errorbar(times, (tempV_in - tempV_out)/tempV_out, yerr=TempError, fmt='x', capsize=5, label=f'rough vacuum' )
+temp_temps.semilogy()
+temp_temps.set_xlabel(f't [s]')
+temp_temps.set_ylabel(r'$\mathrm{\frac{\Delta t}{t_{ext}}}$')
+temp_temps.grid(True)
+temp_temps.legend()
+
+plt.show()
