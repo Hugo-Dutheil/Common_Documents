@@ -50,23 +50,26 @@ TensionErrorCN = 0.1
 fig, TensionCN = plt.subplots(constrained_layout=True)
 TensionCN.errorbar(tempCN **4-t_ambiant**4, Vp, label=f'Rising', fmt = 'x', capsize=5, xerr=TempErrorCN, yerr=TensionErrorCN, c='b')
 TensionCN.errorbar(tempCND**4 -t_ambiant**4, VpD, label=f'Decreasing', fmt = '+', capsize=5, xerr=TempErrorCN, yerr=TensionErrorCN, c='r')
-TensionCN.set_xlabel(f'T [K]')
-TensionCN.set_ylabel(f'V [V]')
-TensionCN.grid(True)
-TensionCN.legend()
+TensionCN.set_xlabel(r'$\mathrm{T^4 -T_0^4}$ [K]')
+TensionCN.set_ylabel(r'$\mathrm{V -V_0}$ [V]')
 
 #fit rising temp
 coeffR = np.polyfit(tempCN**4 - t_ambiant**4, Vp, 1)
 fitR = coeffR[0]*(tempCN**4 -t_ambiant**4) + coeffR[1]
 #fitR = coeffR[0]*(tempCN**4) + coeffR[1]*(tempCN**3) + coeffR[2]*(tempCN**2) + coeffR[3]*(tempCN) + coeffR[4]
-TensionCN.plot(tempCN**4 -t_ambiant**4, fitR, c='b')
+TensionCN.plot(tempCN**4 -t_ambiant**4, fitR, c='b', label=r'fit $y_1$')
 print(f'premier fit ', coeffR)
 
 coeffRD = np.polyfit(tempCND**4 - t_ambiant**4, VpD, 1)
 fitRD = coeffRD[0]*(tempCND**4 -t_ambiant**4) + coeffRD[1]
 #fitRD = coeffRD[0]*(tempCND**4) + coeffRD[1]*(tempCND**3) + coeffRD[2]*(tempCND**2) + coeffRD[3]*(tempCND) + coeffRD[4]
-TensionCN.plot(tempCND**4 -t_ambiant**4, fitRD, c='r')
+TensionCN.plot(tempCND**4 -t_ambiant**4, fitRD, c='r', label=r'fit $y_2$')
 print(f'second fit ', coeffRD)
+
+TensionCN.grid(True)
+TensionCN.legend()
+
+
 """
 S1 = #surface de detectuib
 Sd = #surface du diaphragme
@@ -78,12 +81,16 @@ def thVal(T) :
 """
 
 
-TempError = 0
+TempError = 0.01
+
+phiA =  (tempA_in - tempA_out)/tempA_out
+phiAg = (tempAg_in - tempAg_out)/tempAg_out
+phiV = (tempV_in - tempV_out)/tempV_out
 
 spherique, temp_temps = plt.subplots(constrained_layout=True)
-temp_temps.errorbar(times, (tempA_in - tempA_out)/tempA_out, yerr=TempError, fmt='x', capsize=5, label=f'Air filled' )
-temp_temps.errorbar(times, (tempAg_in - tempAg_out)/tempAg_out, yerr=TempError, fmt='x', capsize=5, label=f'Siler coated' )
-temp_temps.errorbar(times, (tempV_in - tempV_out)/tempV_out, yerr=TempError, fmt='x', capsize=5, label=f'rough vacuum' )
+temp_temps.errorbar(times, phiA/(1.+1.5*phiA), yerr=TempError, fmt='x', capsize=5, label=f'Air filled' )
+temp_temps.errorbar(times, phiAg/(1.+1.5*phiAg), yerr=TempError, fmt='+', capsize=5, label=f'Siler coated' )
+temp_temps.errorbar(times, phiV/(1.+1.5*phiV), yerr=TempError, fmt='1', capsize=5, label=f'rough vacuum' )
 temp_temps.semilogy()
 temp_temps.set_xlabel(f't [s]')
 temp_temps.set_ylabel(r'$\mathrm{\frac{\Delta t}{t_{ext}}}$')
