@@ -66,34 +66,19 @@ pow = 1 <=> y
 
 
 
-std::string token_to_value(const std::vector<Token>& tokens){
-    std::string output;
-    for(size_t i = 0; i < tokens.size(); i++){
-        const Token& currentToken = tokens.at(i);
-        if (currentToken.type == TokenType::exp){
-            if(i + 1 < tokens.size() && tokens.at(i+1).type == TokenType::Lpar){
+// std::string token_to_value(const std::vector<Token>& tokens){
+//     std::string output;
+//     for(size_t i = 0; i < tokens.size(); i++){
+//         const Token& currentToken = tokens.at(i);
+//         if (currentToken.type == TokenType::exp){
+//             if(i + 1 < tokens.size() && tokens.at(i+1).type == TokenType::Lpar){
 
-            }
-            else{
-                std::cerr << "Error : Expected '(' after 'exp'"<< endl;
-                exit(EXIT_FAILURE);
-            }
-        }
-    }
-    return output;
-}
-
-
-int main(int argc, char* argv[]){
-
-    std::string contents;
-    std::ifstream input(argv[1], std::ios::in);
-    {    std::stringstream contents_stream;
-        contents_stream << input.rdbuf();
-        contents = contents_stream.str();
-    }
-    std::cout << contents << endl;
-    tokenize(contents);
-
-    return EXIT_SUCCESS;
-}
+//             }
+//             else{
+//                 std::cerr << "Error : Expected '(' after 'exp'"<< endl;
+//                 exit(EXIT_FAILURE);
+//             }
+//         }
+//     }
+//     return output;
+// }

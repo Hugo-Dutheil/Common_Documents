@@ -89,7 +89,7 @@ phiV = (tempV_in - tempV_out)/tempV_out
 
 spherique, temp_temps = plt.subplots(constrained_layout=True)
 temp_temps.errorbar(times, phiA/(1.+1.5*phiA), yerr=TempError, fmt='x', capsize=5, label=f'Air filled' )
-temp_temps.errorbar(times, phiAg/(1.+1.5*phiAg), yerr=TempError, fmt='+', capsize=5, label=f'Siler coated' )
+temp_temps.errorbar(times, phiAg/(1.+1.5*phiAg), yerr=TempError, fmt='+', capsize=5, label=f'Silver coated' )
 temp_temps.errorbar(times, phiV/(1.+1.5*phiV), yerr=TempError, fmt='1', capsize=5, label=f'rough vacuum' )
 temp_temps.semilogy()
 temp_temps.set_xlabel(f't [s]')

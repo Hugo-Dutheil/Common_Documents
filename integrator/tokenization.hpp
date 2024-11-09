@@ -7,10 +7,12 @@
 #include <optional>
 #include <string>
 #include <vector>
+#include <fstream>
 
 
 
-enum class TokenType { exp, int_lit, Lpar, Rpar};
+enum class TokenType { exp, int_lit, Lpar, Rpar, variable, log, mult, add, sub, div, pow, Lspar, Rspar, fact};
+std::vector<std::string> variableList;
 
 struct Token {
     TokenType type;
@@ -20,8 +22,9 @@ struct Token {
 class Tokenizer {
 
 private:
-    const std::string m_src;
+    std::string m_src;
     size_t m_index;
+    bool isAVariable=false;
 
     [[nodiscard]] std::optional<char> peek(size_t ahead = 1) const {
         if (m_index + ahead >= m_src.length()) return{};
@@ -30,30 +33,47 @@ private:
         }
     }
 
-    char consume(){
+    char consume() {
+        std::cout << "New char " << m_src.at(m_index) << std::endl;
        return m_src.at(m_index++);
     }
 
 public:
     inline Tokenizer(const std::string src) : m_src(src){}
 
-    std::vector<Token>tokenize(const std::string str){
+    std::vector<Token>tokenize() {
         std::vector<Token> tokens;
         std::string buffer ("");
+        unsigned int subBuffersOpen = 0;
 
         while(peek().has_value()){
+            isAVariable = false;
             if(std::isalpha(peek().value())){
                 buffer.push_back(consume());
                 while (peek().has_value() && std::isalnum(peek().value())) {
                     buffer.push_back(consume());
                 }
                 if (buffer == "exp"){
+                    std::cout << "New exp token!" << m_index << std::endl;
                     tokens.push_back({.type = TokenType::exp});
-                    tokens.clear();
+                    buffer.clear();
                     continue;
-                } else {
-                    std::cerr << "Not a valid word" << std::endl;
-                    exit(EXIT_FAILURE);
+                } else if (buffer == "log"){
+                    tokens.push_back({.type = TokenType::log});
+                    buffer.clear();
+                }
+                else {
+                    for (std::string const& variable : variableList){
+                        if (buffer == variable) {
+                            tokens.push_back({.type = TokenType::variable, .value = buffer});
+                            isAVariable = true;
+                            continue;
+                        }
+                    }
+                    if (!isAVariable){
+                        std::cerr << "Not a valid word" << std::endl;
+                        exit(EXIT_FAILURE);
+                    }
                 }
             }
             else if(std::isdigit(peek().value())) {
@@ -61,72 +81,106 @@ public:
                 while(peek().has_value() && std::isdigit(peek().value())){
                     buffer.push_back(consume());
                 }
+                std::cout << "New number added! " << m_index << std::endl;
                 tokens.push_back({.type = TokenType::int_lit, .value = buffer});
                 buffer.clear();
             }
-            else if (std::ispunct(peek().value()) {
+            else if (std::ispunct(peek().value())) {
                 buffer.push_back(consume());
-                                //stopped here
-            }
-        }
-
-
-        for(size_t i = 0; i < str.length(); i++) {
-            char c = str.at(i);
-            if (std::isalpha(c)){
-                buffer.push_back(c);
-                i++;
-                while(std::isalnum(str.at(i))){
-                    buffer.push_back(str.at(i));
-                    i++;
-                }
-                i--;
-                if (buffer == "exp") {
-                    tokens.push_back({.type = TokenType::exp});
-                    buffer.clear();
-                    continue;
-                } else {
-                    std::cerr << "Not a valid word" << endl;
-                    exit(EXIT_FAILURE);
-                }
-            }
-
-            else if(std::isspace(c)){
-                continue;
-            }
-
-            else if(std::isdigit(c)){
-                buffer.push_back(c);
-                i++;
-                while(std::isdigit(str.at(i))){
-                    buffer.push_back(str.at(i));
-                    i++;
-                }
-                i--;
-                tokens.push_back({.type = TokenType::int_lit, .value = buffer});
-                buffer.clear();
-            }
-            else if(std::ispunct(c)){
-                buffer.push_back(c);
-                if(buffer == "("){
+                if (buffer == "(") {
                     tokens.push_back({.type = TokenType::Lpar});
+                    openSubBuffer();
+                    subBuffersOpen += 1;
                 }
                 else if (buffer == ")"){
+                    closeSubBuffer();
+                    subBuffersOpen -= 1;
                     tokens.push_back({.type = TokenType::Rpar});
+                } else if (buffer == "+"){
+                    tokens.push_back({.type = TokenType::add});
+                } else if (buffer == "-") {
+                    tokens.push_back({.type = TokenType::sub});
+                } else if (buffer == "*") {
+                    tokens.push_back({.type = TokenType::mult});
+                } else if (buffer == "/") {
+                    tokens.push_back({.type = TokenType::div});
+                } else if (buffer == "[") {
+                    tokens.push_back({.type = TokenType::Lspar});
+                } else if (buffer == "]") {
+                    tokens.push_back({.type = TokenType::Rspar});
+                } else if (buffer == "^") {
+                    tokens.push_back({.type = TokenType::pow});
+                } else if (buffer == "!"){
+                    tokens.push_back({.type = TokenType::fact})
                 } else {
-                    std::cerr << "Not a valid punctuation" << endl;
+                    std::cerr << "Error : Not a valid punctiation" << std::endl;
                     exit(EXIT_FAILURE);
                 }
                 buffer.clear();
             }
             else {
-                std::cerr << "Not a valid input" << endl;
+                std::cerr << "Error : Not a valid input" << std::endl;
                 exit(EXIT_FAILURE);
             }
         }
 
+
+        // for(size_t i = 0; i < str.length(); i++) {
+        //     char c = str.at(i);
+        //     if (std::isalpha(c)){
+        //         buffer.push_back(c);
+        //         i++;
+        //         while(std::isalnum(str.at(i))){
+        //             buffer.push_back(str.at(i));
+        //             i++;
+        //         }
+        //         i--;
+        //         if (buffer == "exp") {
+        //             tokens.push_back({.type = TokenType::exp});
+        //             buffer.clear();
+        //             continue;
+        //         } else {
+        //             std::cerr << "Not a valid word" << endl;
+        //             exit(EXIT_FAILURE);
+        //         }
+        //     }
+
+        //     else if(std::isspace(c)){
+        //         continue;
+        //     }
+
+        //     else if(std::isdigit(c)){
+        //         buffer.push_back(c);
+        //         i++;
+        //         while(std::isdigit(str.at(i))){
+        //             buffer.push_back(str.at(i));
+        //             i++;
+        //         }
+        //         i--;
+        //         tokens.push_back({.type = TokenType::int_lit, .value = buffer});
+        //         buffer.clear();
+        //     }
+        //     else if(std::ispunct(c)){
+        //         buffer.push_back(c);
+        //         if(buffer == "("){
+        //             tokens.push_back({.type = TokenType::Lpar});
+        //         }
+        //         else if (buffer == ")"){
+        //             tokens.push_back({.type = TokenType::Rpar});
+        //         } else {
+        //             std::cerr << "Not a valid punctuation" << endl;
+        //             exit(EXIT_FAILURE);
+        //         }
+        //         buffer.clear();
+        //     }
+        //     else {
+        //         std::cerr << "Not a valid input" << endl;
+        //         exit(EXIT_FAILURE);
+        //     }
+        //}
+        std::cout << tokens.size() << std::endl;
         for (Token token :tokens){
-            std::cout << static_cast<typename std::underlying_type<TokenType>::type>(token.type) << endl;
+            std::cout << static_cast<typename std::underlying_type<TokenType>::type>(token.type) << std::endl;
         }
 
         return tokens;

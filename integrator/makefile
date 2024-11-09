@@ -10,8 +10,8 @@ CXXFLAGS += -pedantic -Wall       # pour les purs et durs
 CXXFLAGS += -g                  # pour debugger
 # CXXFLAGS += -O2                 # pour optimiser la vitesse
 
-all:: integrator
+all:: main
 
-integrator.o : integrator.cc
+main.o : main.cc tokenization.hpp
 
-integrator : integrator.o
+main : main.o
