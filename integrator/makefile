@@ -12,6 +12,6 @@ CXXFLAGS += -g                  # pour debugger
 
 all:: main
 
-main.o : main.cc tokenization.hpp
+main.o : main.cc tokenization.hpp parser.hpp
 
 main : main.o

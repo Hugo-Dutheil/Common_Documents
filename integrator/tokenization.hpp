@@ -3,6 +3,7 @@
 #include <cctype>
 #include <cstddef>
 #include <cstdlib>
+#include <cwctype>
 #include <iostream>
 #include <optional>
 #include <string>
@@ -11,7 +12,7 @@
 
 
 
-enum class TokenType { exp, int_lit, Lpar, Rpar, variable, log, mult, add, sub, div, pow, Lspar, Rspar, fact};
+enum class TokenType { exp, int_lit, float_lit, Lpar, Rpar, variable, log, mult, add, sub, div, pow, Lspar, Rspar, fact};
 std::vector<std::string> variableList;
 
 struct Token {
@@ -23,17 +24,17 @@ class Tokenizer {
 
 private:
     std::string m_src;
-    size_t m_index;
+    size_t m_index = 0;
     bool isAVariable=false;
 
-    [[nodiscard]] std::optional<char> peek(size_t ahead = 1) const {
-        if (m_index + ahead >= m_src.length()) return{};
+    [[nodiscard]] inline std::optional<char> peek(size_t ahead = 1) const {
+        if (m_index + ahead > m_src.length()) return{};
         else {
             return m_src.at(m_index);
         }
     }
 
-    char consume() {
+    inline char consume() {
         std::cout << "New char " << m_src.at(m_index) << std::endl;
        return m_src.at(m_index++);
     }
@@ -41,7 +42,7 @@ private:
 public:
     inline Tokenizer(const std::string src) : m_src(src){}
 
-    std::vector<Token>tokenize() {
+    inline std::vector<Token> tokenize() {
         std::vector<Token> tokens;
         std::string buffer ("");
         unsigned int subBuffersOpen = 0;
@@ -85,15 +86,19 @@ public:
                 tokens.push_back({.type = TokenType::int_lit, .value = buffer});
                 buffer.clear();
             }
+            else if (std::iswspace(peek().value()) || std::isspace(peek().value())){
+                consume();
+                continue;
+            }
             else if (std::ispunct(peek().value())) {
                 buffer.push_back(consume());
                 if (buffer == "(") {
                     tokens.push_back({.type = TokenType::Lpar});
-                    openSubBuffer();
+                    // openSubBuffer();
                     subBuffersOpen += 1;
                 }
                 else if (buffer == ")"){
-                    closeSubBuffer();
+                   // closeSubBuffer();
                     subBuffersOpen -= 1;
                     tokens.push_back({.type = TokenType::Rpar});
                 } else if (buffer == "+"){
@@ -111,7 +116,7 @@ public:
                 } else if (buffer == "^") {
                     tokens.push_back({.type = TokenType::pow});
                 } else if (buffer == "!"){
-                    tokens.push_back({.type = TokenType::fact})
+                    tokens.push_back({.type = TokenType::fact});
                 } else {
                     std::cerr << "Error : Not a valid punctiation" << std::endl;
                     exit(EXIT_FAILURE);
