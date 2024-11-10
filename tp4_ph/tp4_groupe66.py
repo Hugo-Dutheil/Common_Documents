@@ -48,22 +48,22 @@ TempErrorCN = 1.
 TensionErrorCN = 0.1
 
 fig, TensionCN = plt.subplots(constrained_layout=True)
-TensionCN.errorbar(tempCN **4-t_ambiant**4, Vp, label=f'Rising', fmt = 'x', capsize=5, xerr=TempErrorCN, yerr=TensionErrorCN, c='b')
-TensionCN.errorbar(tempCND**4 -t_ambiant**4, VpD, label=f'Decreasing', fmt = '+', capsize=5, xerr=TempErrorCN, yerr=TensionErrorCN, c='r')
+TensionCN.errorbar(tempCN **4-t_ambiant**4, Vp-Vin, label=f'Rising', fmt = 'x', capsize=5, xerr=TempErrorCN, yerr=TensionErrorCN, c='b')
+TensionCN.errorbar(tempCND**4 -t_ambiant**4, VpD-VinD, label=f'Decreasing', fmt = '+', capsize=5, xerr=TempErrorCN, yerr=TensionErrorCN, c='r')
 TensionCN.set_xlabel(r'$\mathrm{T^4 -T_0^4}$ [K]')
 TensionCN.set_ylabel(r'$\mathrm{V -V_0}$ [V]')
 
 #fit rising temp
-coeffR = np.polyfit(tempCN**4 - t_ambiant**4, Vp, 1)
+coeffR = np.polyfit(tempCN**4 - t_ambiant**4, Vp-Vin, 1)
 fitR = coeffR[0]*(tempCN**4 -t_ambiant**4) + coeffR[1]
 #fitR = coeffR[0]*(tempCN**4) + coeffR[1]*(tempCN**3) + coeffR[2]*(tempCN**2) + coeffR[3]*(tempCN) + coeffR[4]
-TensionCN.plot(tempCN**4 -t_ambiant**4, fitR, c='b', label=r'fit $y_1$')
+TensionCN.plot(tempCN**4 -t_ambiant**4, fitR, c='b', label=r'fit $y_{heating}$')
 print(f'premier fit ', coeffR)
 
-coeffRD = np.polyfit(tempCND**4 - t_ambiant**4, VpD, 1)
+coeffRD = np.polyfit(tempCND**4 - t_ambiant**4, VpD-VinD, 1)
 fitRD = coeffRD[0]*(tempCND**4 -t_ambiant**4) + coeffRD[1]
 #fitRD = coeffRD[0]*(tempCND**4) + coeffRD[1]*(tempCND**3) + coeffRD[2]*(tempCND**2) + coeffRD[3]*(tempCND) + coeffRD[4]
-TensionCN.plot(tempCND**4 -t_ambiant**4, fitRD, c='r', label=r'fit $y_2$')
+TensionCN.plot(tempCND**4 -t_ambiant**4, fitRD, c='r', label=r'fit $y_{cooling}$')
 print(f'second fit ', coeffRD)
 
 TensionCN.grid(True)
@@ -81,20 +81,43 @@ def thVal(T) :
 """
 
 
-TempError = 0.01
+TempError = 0.001
 
 phiA =  (tempA_in - tempA_out)/tempA_out
 phiAg = (tempAg_in - tempAg_out)/tempAg_out
 phiV = (tempV_in - tempV_out)/tempV_out
 
 spherique, temp_temps = plt.subplots(constrained_layout=True)
-temp_temps.errorbar(times, phiA/(1.+1.5*phiA), yerr=TempError, fmt='x', capsize=5, label=f'Air filled' )
-temp_temps.errorbar(times, phiAg/(1.+1.5*phiAg), yerr=TempError, fmt='+', capsize=5, label=f'Silver coated' )
-temp_temps.errorbar(times, phiV/(1.+1.5*phiV), yerr=TempError, fmt='1', capsize=5, label=f'rough vacuum' )
+temp_temps.errorbar(times, phiAg/(1.+1.5*phiAg), yerr=TempError, fmt='+', c='k', capsize=5, label=f'Silver coated' )
+temp_temps.errorbar(times, phiV/(1.+1.5*phiV), yerr=TempError, fmt='1', c='r', capsize=5, label=f'rough vacuum' )
 temp_temps.semilogy()
 temp_temps.set_xlabel(f't [s]')
-temp_temps.set_ylabel(r'$\mathrm{\frac{\Delta t}{t_{ext}}}$')
+temp_temps.set_ylabel(r'$\mathrm{\frac{\phi}{1 + 1.5\phi}}$')
 temp_temps.grid(True)
+
+spherique, temp_tempsNE = plt.subplots(constrained_layout=True)
+temp_tempsNE.errorbar(times, phiA/(phiA[0]), yerr=TempError, fmt='x', c='b', capsize=5, label=f'Air filled' )
+temp_tempsNE.semilogy()
+temp_tempsNE.set_xlabel(f't [s]')
+temp_tempsNE.set_ylabel(r'$\mathrm{\frac{\theta}{\theta_0}}$')
+temp_tempsNE.grid(True)
+
+coeffA = np.polyfit(times, np.log(phiA/phiA[0]), 1)
+fitA = np.exp(coeffA[0]*times + coeffA[1])
+print(f'Coeff fit Air = ',coeffA)
+temp_tempsNE.plot(times, fitA, c='b', label=r'fit $y_{air}$')
+
+coeffV = np.polyfit(times, np.log(phiV/(1. + 1.5*phiV)), 1)
+fitV = np.exp(coeffV[0]*times + coeffV[1])
+print(f'Coeff fit vide = ',coeffV)
+temp_temps.plot(times, fitV, c='r', label=r'fit $y_{vacuum}$')
+
+coeffAg= np.polyfit(times, np.log(phiAg/(1. + 1.5*phiAg)), 1)
+fitAg = np.exp(coeffAg[0]*times + coeffAg[1])
+print(f'Coeff fit argent = ',coeffAg)
+temp_temps.plot(times, fitAg, c='k', label=r'fit $y_{silver}$')
+
 temp_temps.legend()
+temp_tempsNE.legend()
 
 plt.show()

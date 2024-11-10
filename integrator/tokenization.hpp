@@ -7,17 +7,25 @@
 #include <iostream>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 #include <fstream>
 
 
 
-enum class TokenType { exp, int_lit, float_lit, Lpar, Rpar, variable, log, mult, add, sub, div, pow, Lspar, Rspar, fact};
-std::vector<std::string> variableList;
+enum class TokenType {semi, Let, exp, float_lit, Lpar, Rpar, variable, log, mult, add, sub, div, pow, equal, Lspar, Rspar, fact};
+std::vector<std::pair<std::string, bool>> variableList;
 
 struct Token {
     TokenType type;
     std::optional<std::string> value;
+    std::string value_or(){
+        if (value.has_value()) {
+            return *value;
+        }
+        std::cerr << "Error : Trying to retreive non-existant value\n";
+        exit(EXIT_FAILURE);
+    }
 };
 
 class Tokenizer {
@@ -62,10 +70,17 @@ public:
                 } else if (buffer == "log"){
                     tokens.push_back({.type = TokenType::log});
                     buffer.clear();
-                }
-                else {
-                    for (std::string const& variable : variableList){
-                        if (buffer == variable) {
+                } else if (buffer == "Let"){
+                    tokens.push_back({.type = TokenType::Let});
+                    buffer.clear();
+                } else if (!tokens.empty() && tokens.back().type == TokenType::Let) {
+                    tokens.push_back({.type = TokenType::variable, .value = buffer});
+                    std::pair<std::string,bool> newVar(buffer, false);
+                    variableList.push_back(newVar);
+                    buffer.clear();
+                } else {
+                    for (auto const& variable : variableList){
+                        if (buffer == variable.first) {
                             tokens.push_back({.type = TokenType::variable, .value = buffer});
                             isAVariable = true;
                             continue;
@@ -83,7 +98,7 @@ public:
                     buffer.push_back(consume());
                 }
                 std::cout << "New number added! " << m_index << std::endl;
-                tokens.push_back({.type = TokenType::int_lit, .value = buffer});
+                tokens.push_back({.type = TokenType::float_lit, .value = buffer});
                 buffer.clear();
             }
             else if (std::iswspace(peek().value()) || std::isspace(peek().value())){
@@ -117,6 +132,11 @@ public:
                     tokens.push_back({.type = TokenType::pow});
                 } else if (buffer == "!"){
                     tokens.push_back({.type = TokenType::fact});
+                } else if (buffer == ";") {
+                    tokens.push_back({.type = TokenType::semi});
+                } else if (buffer == "=") {
+                    tokens.push_back({.type = TokenType::equal});
+                }
                 } else {
                     std::cerr << "Error : Not a valid punctiation" << std::endl;
                     exit(EXIT_FAILURE);

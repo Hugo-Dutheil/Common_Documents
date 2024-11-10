@@ -4,9 +4,12 @@
 #include <cstddef>
 #include <cstdlib>
 #include <exception>
+#include <fstream>
 #include <iostream>
 #include <optional>
 #include <vector>
+#include "TokensToFunc.hpp"
+#include "tokenToC.hpp"
 
 struct NodeOpenSubExpr {
     std::optional<Token> Lspar;
@@ -21,11 +24,13 @@ struct NodeFunction {
 };
 
 
+
 class Parser {
 
 private:
     std::vector<Token> m_tokens;
     size_t m_index = 0;
+    std::string outputfile;
 
     [[nodiscard]] inline std::optional<Token> peek(size_t ahead = 1) const {
         if (m_index + ahead > m_tokens.size()) return{};
@@ -35,13 +40,23 @@ private:
     }
 
     inline Token consume() {
+        std::ofstream output;
+        output.open(outputfile);
+        output << tokenToC(peek().value());
+        output.close();
         return m_tokens.at(m_index++);
+    }
+
+    [[nodiscard]] inline std::optional<Token> previousToken(size_t const& before = 1) const {
+        if (m_index-before >= 0) return m_tokens.at(m_index - before);
+        std::cerr << "Trying to access before 1st token\n";
+        exit(EXIT_FAILURE);
     }
 
 
 public:
 
-    inline explicit Parser(std::vector<Token> tokens) : m_tokens(std::move(tokens)){};
+    inline explicit Parser(std::vector<Token> tokens, std::string output) : m_tokens(std::move(tokens)), outputfile(output){};
 
     void parse_expr (){
         if (peek().has_value()) {
@@ -49,27 +64,61 @@ public:
                 case TokenType::exp :
                 case TokenType::log : parseFunction(); break;
 
-                case TokenType::int_lit :
-                case TokenType::float_lit : parseValue(peek().value()); break;
+                case TokenType::float_lit : parseValue(); break;
 
                 case TokenType::Lpar :
-                case TokenType::Lspar: openSubBuffer(peek().value()); break;
+                case TokenType::Lspar: openSubBuffer(); break;
 
                 case TokenType::add :
                 case TokenType::sub :
                 case TokenType::mult :
                 case TokenType::div :
-                case TokenType::pow : parseOperator(peek().value()); break;
+                case TokenType::pow : parseOperator(); break;
+
+                case TokenType::fact :
+
+                case TokenType::variable : parseVariable(); break;
+
+                case TokenType::Rpar :
+                case TokenType::Rspar : break;
+
+                case TokenType::Let : parseDeclaration(); break;
+                case TokenType::semi : parseEndExpr(); break;
             }
         }
     }
 
-    void parseValue(Token const& value){}
-    void openSubBuffer(Token const& openingStatement){}
-    void parseOperator(Token const& Operator){}
+    void parseValue(){}
+    void openSubBuffer(){
+
+    }
+    void parseOperator(){
+        if (previousToken().has_value() && (previousToken().value().type == TokenType::variable ||
+                                            previousToken().value().type == TokenType::float_lit)){
+            Token Operator = consume();
+            expect({TokenType::float_lit, TokenType::variable});
+        }
+        parse_expr();
+    }
+    void parseVariable(){
+        if (peek().has_value()){
+            for (auto& variables : variableList) {
+                if(peek().value().value == variables.first) {
+                    if(variables.second){
+                        consume(); continue;
+                    } else {
+                        if (previousToken().value().type == "=" && previousToken(2).value().type == "Let")
+                    }
+
+            }
+        }
+    }
+    void parseDeclaration(){}
+    void parseEndExpr(){}
 
     void parseFunction(){
         Token funcToken = consume();
+
         expect(TokenType::Lpar);
         parse_expr();
         expect(TokenType::Rpar);
@@ -81,6 +130,17 @@ public:
             exit(EXIT_FAILURE);
         }
         consume();
+    }
+
+    void expect(std::vector<TokenType> types) {
+        for (auto type : types){
+            if(peek().has_value() && peek().value().type == type) {
+
+                consume();
+                break;
+            }
+        }
+
     }
 
 };
