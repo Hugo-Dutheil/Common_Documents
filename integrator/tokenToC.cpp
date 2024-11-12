@@ -26,6 +26,7 @@ std::string tokenToC (Token token){
 
         case TokenType::Let : return "double ";
         case TokenType::semi : return ";";
+        case TokenType::equal : return "=";
 
     }
 }

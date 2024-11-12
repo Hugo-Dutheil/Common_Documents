@@ -1,3 +1,4 @@
+from matplotlib.lines import lineStyles
 import numpy as np
 import matplotlib.pyplot as plt
 from numpy._typing import _16Bit
@@ -49,8 +50,8 @@ TempErrorCN = 1.
 TensionErrorCN = 0.1
 
 fig, TensionCN = plt.subplots(constrained_layout=True)
-TensionCN.errorbar(tempCN **4-t_ambiant**4, Vp-Vin, label=f'Rising', fmt = 'x', capsize=5, xerr=TempErrorCN, yerr=TensionErrorCN, c='b')
-TensionCN.errorbar(tempCND**4 -t_ambiant**4, VpD-VinD, label=f'Decreasing', fmt = '+', capsize=5, xerr=TempErrorCN, yerr=TensionErrorCN, c='r')
+TensionCN.errorbar(tempCN **4-t_ambiant**4, Vp-Vin, label=f'Rising', fmt = 'x', capsize=5, xerr=TempErrorCN, yerr=TensionErrorCN, c='r')
+TensionCN.errorbar(tempCND**4 -t_ambiant**4, VpD-VinD, label=f'Decreasing', fmt = '+', capsize=5, xerr=TempErrorCN, yerr=TensionErrorCN, c='b')
 TensionCN.set_xlabel(r'$\mathrm{T^4 -T_0^4}$ [K]')
 TensionCN.set_ylabel(r'$\mathrm{V -V_0}$ [mV]')
 
@@ -58,59 +59,59 @@ TensionCN.set_ylabel(r'$\mathrm{V -V_0}$ [mV]')
 coeffR = np.polyfit(tempCN**4 - t_ambiant**4, Vp-Vin, 1)
 fitR = coeffR[0]*(tempCN**4 -t_ambiant**4) + coeffR[1]
 #fitR = coeffR[0]*(tempCN**4) + coeffR[1]*(tempCN**3) + coeffR[2]*(tempCN**2) + coeffR[3]*(tempCN) + coeffR[4]
-TensionCN.plot(tempCN**4 -t_ambiant**4, fitR, c='b', label=r'fit $y_{heating}$')
+TensionCN.plot(tempCN**4 -t_ambiant**4, fitR, c='r', label=r'fit $y_{heating}$')
 print(f'premier fit ', coeffR)
 
 coeffRD = np.polyfit(tempCND**4 - t_ambiant**4, VpD-VinD, 1)
 fitRD = coeffRD[0]*(tempCND**4 -t_ambiant**4) + coeffRD[1]
 #fitRD = coeffRD[0]*(tempCND**4) + coeffRD[1]*(tempCND**3) + coeffRD[2]*(tempCND**2) + coeffRD[3]*(tempCND) + coeffRD[4]
-TensionCN.plot(tempCND**4 -t_ambiant**4, fitRD, c='r', label=r'fit $y_{cooling}$')
+TensionCN.plot(tempCND**4 -t_ambiant**4, fitRD, c='b', label=r'fit $y_{cooling}$')
 print(f'second fit ', coeffRD)
 
 TensionCN.grid(True)
 TensionCN.legend()
 
-PuissancePlanck = 5.67*(10**(-8))*(tempCN**4)
-PuissancePlanckD = 5.67*(10**(-8))*(tempCND**4)
-Puissance0 = 5.67*(10**(-8))*(22.5**4)
-
-sigma = 5.67*(10**(-8))
-Cdet = np.mean((Vp-Vin)/(PuissancePlanck -Puissance0))
-CdetD = np.mean((VpD-VinD)/(PuissancePlanckD -Puissance0))
 xd = 0.53
 S1 = np.pi*(0.05**2)
 Sd = np.pi*(0.06**2)
-delta = Cdet*S1*Sd/(2.*np.pi*(xd**2))
+sigma = 5.67*(10**(-8))
+PuissancePlanck = sigma*(tempCN**4)*S1*Sd/(2.*np.pi* xd**2)
+PuissancePlanckD = sigma*(tempCND**4)*S1*Sd/(2.*np.pi* xd**2)
+Puissance0 = sigma*(t_ambiant**4)*S1*Sd/(2.*np.pi* xd**2)
+
+Cdet = np.mean((Vp-Vin)/(PuissancePlanck -Puissance0))
+CdetD = np.mean((VpD-VinD)/(PuissancePlanckD -Puissance0))
+delta = Cdet*S1*Sd*sigma/(2.*np.pi*(xd**2))
 print(f'delta' ,delta)
-deltaD = CdetD*S1*Sd/(2.*np.pi*(xd**2))
+deltaD = CdetD*S1*Sd*sigma/(2.*np.pi*(xd**2))
 # cdet = np.mean((2.*np.pi*(xd**2))*(Vp -Vin)/(S1*Sd*5.67*(10**(-8))*(tempCN**4 - t_ambiant**4)))
 # cdetD = np.mean((2.*np.pi*(xd**2))*(VpD -VinD)/(S1*Sd*5.67*(10**(-8))*(tempCND**4 - t_ambiant**4)))
 # cdet = (2.*10**(-13))/((S1*Sd*5.67*(10**(-8)))/(2.*np.pi*(xd**2)))
 cdetfit = 2.*np.pi*(xd**2)*delta/(S1*Sd*sigma)
 cdetfitD = 2.*np.pi*(xd**2)*deltaD/(S1*Sd*sigma)
-cdetfit2 = 2.*np.pi*(xd**2)*np.exp(-19.33)/(S1*Sd*sigma)
-cdetfit2D = 2.*np.pi*(xd**2)*np.exp(-20.33)/(S1*Sd*sigma)
+cdetfit2 = 2.*np.pi*(xd**2)*np.exp(-23.48)/(S1*Sd*sigma)
+cdetfit2D = 2.*np.pi*(xd**2)*np.exp(-26.26)/(S1*Sd*sigma)
 
-print(f'comparaison de delta', delta, np.exp(-19.33))
+print(f'comparaison de delta', delta, np.exp(-24.47))
 
 #print(f'autre cdet ', cdet, cdetD)
 print(f'cdet fit = ', cdetfit, cdetfitD, cdetfit2, cdetfit2D)
 print(f'Cdet', Cdet, CdetD)
 
 s_b, stef_boltz = plt.subplots(constrained_layout=True)
-stef_boltz.errorbar(tempCN, Vp-Vin+ delta*(tempCN**4), fmt='1', c='b', label=r'$\langle C_{det, heating} \rangle$')
-stef_boltz.errorbar(tempCND, VpD-VinD+ deltaD*(tempCND**4), fmt='x', c='r', label=r'$\langle C_{det, cooling} \rangle$')
+stef_boltz.errorbar(tempCN, Vp-Vin+ delta*(tempCN**4), fmt='1', c='r', label=r'$\langle C_{det, heating} \rangle$')
+stef_boltz.errorbar(tempCND, VpD-VinD+ deltaD*(tempCND**4), fmt='x', c='b', label=r'$\langle C_{det, cooling} \rangle$')
 
 coeffSB = np.polyfit(np.log(tempCN), np.log(Vp-Vin+ delta*(tempCN**4)), 1)
 coeffSBD = np.polyfit(np.log(tempCND), np.log(VpD-VinD+ deltaD*(tempCND**4)), 1)
 fitSB = np.exp(coeffSB[0]*np.log(tempCN) + coeffSB[1])
 fitSBD = np.exp(coeffSBD[0]*np.log(tempCND) + coeffSBD[1])
 print(f'CoeffSb ', coeffSB, coeffSBD)
-stef_boltz.plot(tempCN, fitSB, c='b', label=r'fit $y_{S-B, heating}$')
-stef_boltz.plot(tempCND, fitSBD, c='r', label=r'fit $y_{S-B, cooling}$')
+stef_boltz.plot(tempCN, fitSB, c='r', label=r'fit $y_{S-B, heating}$')
+stef_boltz.plot(tempCND, fitSBD, c='b', label=r'fit $y_{S-B, cooling}$')
 stef_boltz.loglog()
 stef_boltz.set_xlabel(f'T [K]')
-stef_boltz.set_ylabel(r'$V-V_0 + \delta T^4$ [V]')
+stef_boltz.set_ylabel(r'$V-V_0 + \delta T^4$ [mV]')
 stef_boltz.grid()
 stef_boltz.legend()
 
@@ -165,4 +166,33 @@ temp_temps.plot(times, fitAg, c='k', label=r'fit $y_{silver}$')
 temp_temps.legend()
 temp_tempsNE.legend()
 
-#plt.show()
+temp, temp = plt.subplots(constrained_layout=True)
+temp.plot(tempCN, Vp-Vin, c='r', marker='x', linewidth=0, label=f'Rising')
+temp.plot(tempCND, VpD- VinD, c = 'b', marker='1', linewidth=0, label=f'Decreasing')
+temp.set_xlabel(f'T [K]')
+temp.set_ylabel(r'$V - V_0$ [V]')
+temp.grid(True)
+temp.legend()
+
+
+fig, axs = plt.subplots(3, 1, figsize=(10, 12), sharex=True)
+
+# Plot the first graph
+axs[0].scatter(times, tempA_in, color='blue', marker='x', linewidth=2)
+axs[0].scatter(times, tempA_out, color='r', marker='1', linewidth=2)
+axs[0].set_ylabel(r'$T_{air}$ [K]')
+axs[0].grid(True)
+
+# Plot the second graph
+axs[1].scatter(times, tempAg_in, color='blue', marker='x', linewidth=2)
+axs[1].scatter(times, tempAg_out, color='r', marker='1', linewidth=2)
+axs[1].set_ylabel(r'$T_{silver}$ [K]')
+axs[1].grid(True)
+
+# Plot the third graph
+axs[2].scatter(times, tempV_in, color='blue', marker='x', linewidth=2)
+axs[2].scatter(times, tempV_out, color='r', marker='1', linewidth=2)
+axs[2].set_ylabel(r'$T_{vacuum}$ [K]')
+axs[2].set_xlabel('t [s]')
+axs[2].grid(True)
+plt.show()
