@@ -136,7 +136,6 @@ public:
                     tokens.push_back({.type = TokenType::semi});
                 } else if (buffer == "=") {
                     tokens.push_back({.type = TokenType::equal});
-                }
                 } else {
                     std::cerr << "Error : Not a valid punctiation" << std::endl;
                     exit(EXIT_FAILURE);
