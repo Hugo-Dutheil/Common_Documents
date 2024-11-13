@@ -1,6 +1,9 @@
 #include "tokenization.hpp"
+#include <cstdlib>
 #include <iostream>
 #include <fstream>
+#include <string>
+
 
 
 
@@ -23,13 +26,26 @@ private:
             }
         }
     }
-
 };
 
 struct hyperGeo {
-    int a;
-    int b;
-    int c;
-    int d;
+    std::string a;
+    std::string b;
+    std::string c;
     std::string var;
+
+    void checkValues() {
+        if (a.find('.') != std::string::npos ||
+            b.find('.') != std::string::npos ||
+            c.find('.') != std::string::npos)
+        {
+            std::cerr << "Error : a, b, or c was float. Expected int\n";
+            exit(EXIT_FAILURE);
+        }
+    }
+
+    std::string printFunc(){
+        checkValues();
+        return "sum(fact(" + a + ")*fact(" + b + ")*" + var + "/(fact(" + c + ")), 0, EHN)";
+    }
 };

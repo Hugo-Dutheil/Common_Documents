@@ -11,6 +11,7 @@ CXXFLAGS += -g                  # pour debugger
 # CXXFLAGS += -O2                 # pour optimiser la vitesse
 
 all:: main
+customMath.o : customMath.cpp customMath.hpp
 
 tokenToC.o : tokenToC.cpp tokenToC.hpp
 

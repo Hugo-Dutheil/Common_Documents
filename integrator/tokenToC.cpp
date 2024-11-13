@@ -1,10 +1,21 @@
 #include "tokenization.hpp"
+#include "TokensToFunc.hpp"
+#include <cstdlib>
+#include <optional>
 #include <string>
 
-std::string tokenToC (Token token){
+std::string tokenToC (Token token, std::string variable = "NULL"){
 
     switch (token.type) {
-        case TokenType::exp : return "exp";
+        case TokenType::exp :{
+            if (variable == "NULL") {
+                std::cerr << "Error : expecting variable after function\n";
+                exit(EXIT_FAILURE);
+            }
+            hyperGeo expo ({.a = "1", .b="1", .c="1", .var = variable});
+            expo.printFunc();
+            break;
+        }
         case TokenType::log : return "log";
 
         case TokenType::float_lit : return token.value_or();
