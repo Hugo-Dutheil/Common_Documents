@@ -84,14 +84,14 @@ public:
 
                 case TokenType::Let : parseDeclaration(); break;
                 case TokenType::semi : parseEndExpr(); break;
+
+                case TokenType::equal : parseAssignment();
             }
         }
     }
 
     void parseValue(){}
-    void openSubBuffer(){
-
-    }
+    void openSubBuffer(){}
     void parseOperator(){
         if (previousToken().has_value() && (previousToken().value().type == TokenType::variable ||
                                             previousToken().value().type == TokenType::float_lit)){
@@ -101,20 +101,27 @@ public:
         parse_expr();
     }
     void parseVariable(){
-        if (peek().has_value()){
-            for (auto& variables : variableList) {
+        if (!peek().has_value()){
+            std::cerr << "Error : variable has no value\n";
+            exit(EXIT_FAILURE);
+        }
+        for (auto& variables : variableList) {
                 if(peek().value().value == variables.first) {
                     if(variables.second){
                         consume(); continue;
                     } else {
-                        if (previousToken().value().type == "=" && previousToken(2).value().type == "Let")
+                        if (previousToken().value().type == TokenType::equal && previousToken(2).value().type == TokenType::Let){
+                            variables.second = true;
+                            consume(); continue;
                     }
-
+                }
             }
         }
+
     }
     void parseDeclaration(){}
     void parseEndExpr(){}
+    void parseAssignment(){}
 
     void parseFunction(){
         Token funcToken = consume();

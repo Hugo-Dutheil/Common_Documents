@@ -1,8 +1,12 @@
-#include "tokenization.hpp"
+#pragma once
+
+#include <algorithm>
+#include <cmath>
 #include <cstdlib>
 #include <iostream>
-#include <fstream>
-#include <string>
+#include <optional>
+#include "constants.hpp"
+#include "customMath.hpp"
 
 
 
@@ -13,7 +17,7 @@ private:
     std::optional<double> beginRange;
     std::optional<double> endRange;
     std::optional<double> value;
-
+public:
     void checkRange () {
         if(!value.has_value()){
             if(!beginRange.has_value()){
@@ -29,23 +33,23 @@ private:
 };
 
 struct hyperGeo {
-    std::string a;
-    std::string b;
-    std::string c;
-    std::string var;
+    double prefactor;
+    double a;
+    double b;
+    double c;
+    var var;
+    int ordreDeriv;
 
-    void checkValues() {
-        if (a.find('.') != std::string::npos ||
-            b.find('.') != std::string::npos ||
-            c.find('.') != std::string::npos)
-        {
-            std::cerr << "Error : a, b, or c was float. Expected int\n";
-            exit(EXIT_FAILURE);
-        }
+    void applyDeriv (){
+        prefactor *= CM::risingFact(a, ordreDeriv)*CM::risingFact(b, ordreDeriv)/CM::risingFact(c,ordreDeriv);
+        a += ordreDeriv; b += ordreDeriv; c+= ordreDeriv;
     }
 
-    std::string printFunc(){
-        checkValues();
-        return "sum(fact(" + a + ")*fact(" + b + ")*" + var + "/(fact(" + c + ")), 0, EHN)";
+    double evaluate(double const& x) {
+        double res (0);
+        for (int n (0); n <= std::max(std::max(a,b), c); ++n) {
+            res += CM::risingFact(a, n) * CM::risingFact(b, n) * std::pow(x, n)/CM::risingFact(c, n);
+        }
+        return res;
     }
 };
