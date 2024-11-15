@@ -7,6 +7,7 @@
 #include <fstream>
 #include <iostream>
 #include <optional>
+#include <sstream>
 #include <vector>
 #include "TokensToFunc.hpp"
 #include "tokenToC.hpp"
@@ -85,7 +86,7 @@ public:
                 case TokenType::Let : parseDeclaration(); break;
                 case TokenType::semi : parseEndExpr(); break;
 
-                case TokenType::equal : parseAssignment();
+                case TokenType::equal :  std::cerr << "Error : Expecting an object to declare before '='\n"; exit(EXIT_FAILURE);
             }
         }
     }
@@ -119,7 +120,34 @@ public:
         }
 
     }
-    void parseDeclaration(){}
+    void parseDeclaration(){
+        expect(TokenType::equal);
+        if(peek().has_value()){
+            switch (peek().value().type) {
+                case TokenType::float_lit : {
+                    std::stringstream ss(*peek().value().value);
+                    double val;
+                    ss >> val;
+                    var newVar(val);
+                }
+
+
+                /*
+
+               STOPPED HERE WHERE I WAS LISTING HOW TO DECLARE A VARIABLE WITH
+               EITHER A VALUE, A RANGE OF VALUES, OR AN EXPRESSION
+
+
+
+
+
+
+                */
+
+
+            }
+        }
+    }
     void parseEndExpr(){}
     void parseAssignment(){}
 
@@ -142,7 +170,6 @@ public:
     void expect(std::vector<TokenType> types) {
         for (auto type : types){
             if(peek().has_value() && peek().value().type == type) {
-
                 consume();
                 break;
             }

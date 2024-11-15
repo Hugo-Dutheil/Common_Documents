@@ -1,6 +1,7 @@
 #include "tokenization.hpp"
 #include "TokensToFunc.hpp"
 #include <cstdlib>
+#include <iostream>
 #include <optional>
 #include <string>
 
@@ -9,7 +10,7 @@ std::string tokenToC (Token token, var variable){
     switch (token.type) {
         case TokenType::exp :{
             variable.checkRange();
-            hyperGeo expo ({.prefactor = 1., .a = 1., .b=1. , .c=1. , .var = variable, .ordreDeriv = 0});
+            hyperGeo expo ({.prefactor = 1., .top = {1.}, .bot={1.} , .var = variable, .ordreDeriv = 0});
             break;
         }
         case TokenType::log : return "log";
@@ -36,4 +37,6 @@ std::string tokenToC (Token token, var variable){
         case TokenType::equal : return "=";
 
     }
+    std::cerr << "Error : could not convert token " << *token.value <<" to C++\n";
+    exit(EXIT_FAILURE);
 }

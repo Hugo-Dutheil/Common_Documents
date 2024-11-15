@@ -1,10 +1,13 @@
 #pragma once
 
 #include <algorithm>
+#include <array>
 #include <cmath>
+#include <cstddef>
 #include <cstdlib>
 #include <iostream>
 #include <optional>
+#include <vector>
 #include "constants.hpp"
 #include "customMath.hpp"
 
@@ -18,6 +21,8 @@ private:
     std::optional<double> endRange;
     std::optional<double> value;
 public:
+    var (double const& val) : value (val){}
+    var (double const& beg, double const& end) : beginRange(beg), endRange(end) {}
     void checkRange () {
         if(!value.has_value()){
             if(!beginRange.has_value()){
@@ -30,26 +35,62 @@ public:
             }
         }
     }
+
+    std::array<std::optional<double>,2> getRange(){
+        if(beginRange.has_value() && endRange.has_value()){
+            return {beginRange, endRange};
+        }
+        return{};
+    }
+    std::optional<double> getVal(){
+        if(beginRange.has_value()){
+            return beginRange;
+        }
+        return{};
+    }
 };
 
 struct hyperGeo {
     double prefactor;
-    double a;
-    double b;
-    double c;
+    std::vector<double> top;
+    std::vector<double> bot;
     var var;
     int ordreDeriv;
 
     void applyDeriv (){
-        prefactor *= CM::risingFact(a, ordreDeriv)*CM::risingFact(b, ordreDeriv)/CM::risingFact(c,ordreDeriv);
-        a += ordreDeriv; b += ordreDeriv; c+= ordreDeriv;
+        for (size_t i(0); i < top.size(); i++){
+            prefactor *= CM::risingFact(top.at(i), ordreDeriv);
+            top.at(i) += ordreDeriv;
+        }
+        for (size_t i(0); i < bot.size(); ++i){
+            prefactor /= CM::risingFact(bot.at(i), ordreDeriv);
+            bot.at(i) += ordreDeriv;
+        }
     }
 
-    double evaluate(double const& x) {
+    double evaluateVal(double const& x) {
         double res (0);
-        for (int n (0); n <= std::max(std::max(a,b), c); ++n) {
-            res += CM::risingFact(a, n) * CM::risingFact(b, n) * std::pow(x, n)/CM::risingFact(c, n);
+        int n (0);
+        while (n <= EHN) {
+            double interRes = 1.;
+            for(auto const& coef : top){
+                interRes *= CM::risingFact(coef, n);
+            }
+            for (auto const& coef : bot){
+                interRes /= CM::risingFact(coef, n);
+            }
+            interRes *= pow(x, n);
+            res += interRes;
+            ++n;
         }
         return res;
+    }
+
+    std::vector evaluate() {
+        var.checkRange();
+        if(var.getVal().has_value()){
+            return evaluateVal(*var.getVal());
+        }
+        ret
     }
 };
