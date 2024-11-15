@@ -4,4 +4,4 @@
 #include "tokenization.hpp"
 #include "TokensToFunc.hpp"
 
-std::string tokenToC(Token token, var variable = {});
+std::string tokenToC(Token token, var variable = 0);

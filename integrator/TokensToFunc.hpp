@@ -10,8 +10,9 @@
 #include <vector>
 #include "constants.hpp"
 #include "customMath.hpp"
+#include "tokenization.hpp"
 
-
+class expression;
 
 
 class var {
@@ -19,11 +20,11 @@ class var {
 private:
     std::optional<double> beginRange;
     std::optional<double> endRange;
-    std::optional<double> value;
+    std::optional<expression> value;
 public:
     var (double const& val) : value (val){}
     var (double const& beg, double const& end) : beginRange(beg), endRange(end) {}
-    void checkRange () {
+    void checkRange () const{
         if(!value.has_value()){
             if(!beginRange.has_value()){
                 std::cerr << "Error : Expecting either a value or a range\n";
@@ -36,13 +37,13 @@ public:
         }
     }
 
-    std::array<std::optional<double>,2> getRange(){
+    std::array<std::optional<double>,2> getRange()const{
         if(beginRange.has_value() && endRange.has_value()){
             return {beginRange, endRange};
         }
         return{};
     }
-    std::optional<double> getVal(){
+    std::optional<double> getVal() const{
         if(beginRange.has_value()){
             return beginRange;
         }
@@ -54,7 +55,7 @@ struct hyperGeo {
     double prefactor;
     std::vector<double> top;
     std::vector<double> bot;
-    var var;
+    var Var;
     int ordreDeriv;
 
     void applyDeriv (){
@@ -68,7 +69,7 @@ struct hyperGeo {
         }
     }
 
-    double evaluateVal(double const& x) {
+    double evaluateVal(double const& x) const{
         double res (0);
         int n (0);
         while (n <= EHN) {
@@ -86,11 +87,31 @@ struct hyperGeo {
         return res;
     }
 
-    std::vector evaluate() {
-        var.checkRange();
-        if(var.getVal().has_value()){
-            return evaluateVal(*var.getVal());
+    std::vector<double> evaluate() const{
+        Var.checkRange();
+        if(Var.getVal().has_value()){
+            return {evaluateVal(*Var.getVal())};
         }
-        ret
+        std::vector<double> res({});
+        for(double i(0.); i < Npoints + epsilon; ++i){
+            res.push_back(evaluateVal(*Var.getRange().at(0) + i*(*Var.getRange().at(1) - *Var.getRange().at(1))/Npoints));
+        }
+        return res;
+    }
+};
+
+class expression {
+
+private :
+    std::vector<Token> tokenList;
+    std::vector<var> LocalVarList ();
+public :
+    inline expression(std::vector<Token> const& tokens) : tokenList(tokens){}
+    inline void addToken (Token newToken) {
+        tokenList.push_back(newToken);
+    }
+    inline std::optional<Token> getToken(size_t const& where) const{
+        if(where >= tokenList.size()) return{};
+        return tokenList.at(where);
     }
 };

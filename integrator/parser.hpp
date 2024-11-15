@@ -32,18 +32,19 @@ private:
     std::vector<Token> m_tokens;
     size_t m_index = 0;
     std::string outputfile;
+    expression currentExpr;
 
     [[nodiscard]] inline std::optional<Token> peek(size_t ahead = 1) const {
-        if (m_index + ahead > m_tokens.size()) return{};
-        else {
-            return m_tokens.at(m_index);
-        }
+        return currentExpr.getToken(m_index);
     }
 
     inline Token consume() {
         std::ofstream output;
         output.open(outputfile);
-        output << tokenToC(peek().value());
+        if (peek().value().value.has_value()){
+            output << tokenToC(peek().value());
+        }
+
         output.close();
         return m_tokens.at(m_index++);
     }
@@ -85,10 +86,24 @@ public:
 
                 case TokenType::Let : parseDeclaration(); break;
                 case TokenType::semi : parseEndExpr(); break;
+                case TokenType::comma : std::cerr << "Error : runaway argument, ',' out of place\n";
+                case TokenType::col : std::cerr << "Error : runaway argument, ':' out of place \n";
 
                 case TokenType::equal :  std::cerr << "Error : Expecting an object to declare before '='\n"; exit(EXIT_FAILURE);
             }
         }
+    }
+
+    std::vector<expression> seperateExpressions (){
+        std::vector<expression> expressions;
+        while(!m_tokens.empty()){
+            expression expr ({});
+            while(m_tokens.at(m_index).type != TokenType::semi || m_tokens.at(m_index).type != TokenType::equal){
+                expr.addToken(m_tokens.at(m_index++));
+            }
+            expressions.push_back(expr);
+        }
+        return expressions;
     }
 
     void parseValue(){}
@@ -118,7 +133,7 @@ public:
                 }
             }
         }
-
+        parse_expr();
     }
     void parseDeclaration(){
         expect(TokenType::equal);
@@ -130,21 +145,13 @@ public:
                     ss >> val;
                     var newVar(val);
                 }
-
-
-                /*
-
-               STOPPED HERE WHERE I WAS LISTING HOW TO DECLARE A VARIABLE WITH
-               EITHER A VALUE, A RANGE OF VALUES, OR AN EXPRESSION
-
-
-
-
-
-
-                */
-
-
+                case TokenType::Lspar : {
+                    expect(TokenType::float_lit);
+                    expect(TokenType::comma);
+                    expect(TokenType::float_lit);
+                    expect(TokenType::Rspar);
+                }
+                default: parse_expr();
             }
         }
     }

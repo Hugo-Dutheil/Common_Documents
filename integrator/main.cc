@@ -1,6 +1,8 @@
 #include<string>
 #include<iostream>
 #include<sstream>
+#include <vector>
+#include "parser.hpp"
 #include"tokenization.hpp"
 
 
@@ -13,6 +15,8 @@ int main(int argc, char* argv[]){
     contents = contents_stream.str();
     std::cout << contents << std::endl;
     Tokenizer lexer(contents);
-    lexer.tokenize();
+    std::vector<Token> tokens = lexer.tokenize();
+    Parser parser (tokens, "outputfile.cpp");
+    parser.parse_expr();
     return EXIT_SUCCESS;
 }
