@@ -1,6 +1,5 @@
 #pragma once
 
-#include <algorithm>
 #include <array>
 #include <cmath>
 #include <cstddef>
@@ -18,36 +17,12 @@ class expression;
 class var {
 
 private:
-    std::optional<double> beginRange;
-    std::optional<double> endRange;
-    std::optional<expression> value;
+    expression& value;
 public:
-    var (double const& val) : value (val){}
-    var (double const& beg, double const& end) : beginRange(beg), endRange(end) {}
-    void checkRange () const{
-        if(!value.has_value()){
-            if(!beginRange.has_value()){
-                std::cerr << "Error : Expecting either a value or a range\n";
-                exit(EXIT_FAILURE);
-            }
-            if(!endRange.has_value()){
-                std::cerr  << "Error : No end of range\n";
-                exit(EXIT_FAILURE);
-            }
-        }
-    }
+    explicit var (expression& val) : value (val){}
 
-    std::array<std::optional<double>,2> getRange()const{
-        if(beginRange.has_value() && endRange.has_value()){
-            return {beginRange, endRange};
-        }
-        return{};
-    }
-    std::optional<double> getVal() const{
-        if(beginRange.has_value()){
-            return beginRange;
-        }
-        return{};
+    inline expression& getVal() const{
+        return value;
     }
 };
 
@@ -86,18 +61,6 @@ struct hyperGeo {
         }
         return res;
     }
-
-    std::vector<double> evaluate() const{
-        Var.checkRange();
-        if(Var.getVal().has_value()){
-            return {evaluateVal(*Var.getVal())};
-        }
-        std::vector<double> res({});
-        for(double i(0.); i < Npoints + epsilon; ++i){
-            res.push_back(evaluateVal(*Var.getRange().at(0) + i*(*Var.getRange().at(1) - *Var.getRange().at(1))/Npoints));
-        }
-        return res;
-    }
 };
 
 class expression {
@@ -106,7 +69,7 @@ private :
     std::vector<Token> tokenList;
     std::vector<var> LocalVarList ();
 public :
-    inline expression(std::vector<Token> const& tokens) : tokenList(tokens){}
+    explicit expression(std::vector<Token> const& tokens) : tokenList(tokens){}
     inline void addToken (Token newToken) {
         tokenList.push_back(newToken);
     }

@@ -1,2 +1,4 @@
 Let x = 1;
 exp(5)*[12/4]+1^2;
+D[Expr, x, 3]
+D[D[Expr, x,1],y,1]

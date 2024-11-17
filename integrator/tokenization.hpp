@@ -13,7 +13,7 @@
 
 
 
-enum class TokenType {col, comma, semi, Let, exp, float_lit, Lpar, Rpar, variable, log, mult, add, sub, div, pow, equal, Lspar, Rspar, fact};
+enum class TokenType {Deriv, col, comma, semi, Let, exp, float_lit, Lpar, Rpar, variable, log, mult, add, sub, div, pow, equal, Lspar, Rspar, fact};
 std::vector<std::pair<std::string, bool>> variableList;
 
 struct Token {
@@ -77,6 +77,9 @@ public:
                     tokens.push_back({.type = TokenType::variable, .value = buffer});
                     std::pair<std::string,bool> newVar(buffer, false);
                     variableList.push_back(newVar);
+                    buffer.clear();
+                } else if (buffer == "D"){
+                    tokens.push_back({.type = TokenType::Deriv});
                     buffer.clear();
                 } else {
                     for (auto const& variable : variableList){

@@ -32,20 +32,14 @@ private:
     std::vector<Token> m_tokens;
     size_t m_index = 0;
     std::string outputfile;
-    expression currentExpr;
+    std::vector<expression> expressions = {};
+    expression* currentExpr = nullptr;
 
     [[nodiscard]] inline std::optional<Token> peek(size_t ahead = 1) const {
-        return currentExpr.getToken(m_index);
+        return currentExpr->getToken(m_index);
     }
 
     inline Token consume() {
-        std::ofstream output;
-        output.open(outputfile);
-        if (peek().value().value.has_value()){
-            output << tokenToC(peek().value());
-        }
-
-        output.close();
         return m_tokens.at(m_index++);
     }
 
@@ -58,7 +52,9 @@ private:
 
 public:
 
-    inline explicit Parser(std::vector<Token> tokens, std::string output) : m_tokens(std::move(tokens)), outputfile(output){};
+    inline explicit Parser(std::vector<Token> tokens, std::string output) : m_tokens(std::move(tokens)), outputfile(output){
+        seperateExpressions();
+    };
 
     void parse_expr (){
         if (peek().has_value()) {
@@ -76,6 +72,7 @@ public:
                 case TokenType::mult :
                 case TokenType::div :
                 case TokenType::pow : parseOperator(); break;
+                case TokenType::Deriv : parseDerivation(); break;
 
                 case TokenType::fact :
 
@@ -94,16 +91,32 @@ public:
         }
     }
 
-    std::vector<expression> seperateExpressions (){
-        std::vector<expression> expressions;
+    void seperateExpressions (){
         while(!m_tokens.empty()){
             expression expr ({});
-            while(m_tokens.at(m_index).type != TokenType::semi || m_tokens.at(m_index).type != TokenType::equal){
-                expr.addToken(m_tokens.at(m_index++));
+            while(true){
+                switch (peek().value().type) {
+                    case TokenType::equal :
+                    case TokenType::Lpar :
+                    case TokenType::Lspar : tokenToC(consume()); break;
+
+                    case TokenType::Rpar :
+                    case TokenType::Rspar :
+                    case TokenType::semi :
+
+                    default: continue;
+                }
+                expr.addToken(std::move(m_tokens[0]));
+                m_tokens.erase(m_tokens.begin());
             }
             expressions.push_back(expr);
         }
-        return expressions;
+        currentExpr = &expressions.at(0);
+    }
+
+    void parseDerivation(){
+        expect(TokenType::Lspar);
+        if()
     }
 
     void parseValue(){}
@@ -166,7 +179,7 @@ public:
         expect(TokenType::Rpar);
     }
 
-    void expect(TokenType type) {
+    inline void expect(TokenType type) {
         if(!peek().has_value() || peek().value().type != type) {
             std::cerr << "Error : not expecting : "  << static_cast<int>(m_tokens.at(m_index).type) << " (was expecting " << static_cast<int>(type) << std::endl;
             exit(EXIT_FAILURE);
