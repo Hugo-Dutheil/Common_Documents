@@ -11,6 +11,7 @@
 #include <vector>
 #include "TokensToFunc.hpp"
 #include "tokenToC.hpp"
+#include "node.hpp"
 
 struct NodeOpenSubExpr {
     std::optional<Token> Lspar;
@@ -92,31 +93,21 @@ public:
     }
 
     void seperateExpressions (){
-        while(!m_tokens.empty()){
-            expression expr ({});
-            while(true){
-                switch (peek().value().type) {
-                    case TokenType::equal :
-                    case TokenType::Lpar :
-                    case TokenType::Lspar : tokenToC(consume()); break;
-
-                    case TokenType::Rpar :
-                    case TokenType::Rspar :
-                    case TokenType::semi :
-
-                    default: continue;
-                }
-                expr.addToken(std::move(m_tokens[0]));
+        while (!m_tokens.empty()){
+            expression newExpr = expression({});
+            while(peek(2).value().type != TokenType::Lpar || peek(2).value().type != TokenType::Deriv
+                  || !m_tokens.empty() || peek().value().type != TokenType::equal || peek().value().type != TokenType::Deriv){
+                newExpr.addToken(m_tokens.at(0));
                 m_tokens.erase(m_tokens.begin());
             }
-            expressions.push_back(expr);
+            ExprNode newNode = ExprNode(newExpr);
         }
-        currentExpr = &expressions.at(0);
+
     }
 
     void parseDerivation(){
         expect(TokenType::Lspar);
-        if()
+
     }
 
     void parseValue(){}
@@ -194,7 +185,8 @@ public:
                 break;
             }
         }
-
+        std::cerr << "Error : expecting another type\n";
+        exit(EXIT_FAILURE);
     }
 
 };

@@ -70,11 +70,12 @@ private :
     std::vector<var> LocalVarList ();
 public :
     explicit expression(std::vector<Token> const& tokens) : tokenList(tokens){}
-    inline void addToken (Token newToken) {
-        tokenList.push_back(newToken);
-    }
+
     inline std::optional<Token> getToken(size_t const& where) const{
         if(where >= tokenList.size()) return{};
         return tokenList.at(where);
+    }
+    inline void addToken(Token const& token){
+        tokenList.push_back(token);
     }
 };
