@@ -18,6 +18,12 @@ P1 = np.array([4.6, 3.,3.1, 3.1, 3.15, 3.2, 3.2, 3.2, 3.2, 3.15, 3.1, 3.05, 2.95
 P2 = np.array([4.8, 7., 7.2, 7.6, 8., 8.2, 8.6, 8.7, 8.9, 9.2, 9.3, 9.6, 9.8, 10., 10.1, 10.2, 10.5,
     10.6, 10.8, 11., 11.2, 11.3, 11.5, 11.6, 11.8, 12., 12.1, 12.2, 12.3, 12.4, 12.5]) # = pression du gaz 2 (droite)
 
+T1 += 273.15
+T2 += 273.15
+T3 += 273.15
+T4 += 273.15
+T5 += 273.15
+
 print(len(T1), len(T2), len(T3), len(T4), len(T5), len(P1), len(P2))
 
 V = 230. # tension compresseur
@@ -40,6 +46,14 @@ P1_inf = np.array([4.8, 3.3, 3.3, 3.3, 3.3, 3.3, 3.3, 3.3, 3.3, 3.3, 3.3, 3.3, 3
 P2_inf = np.array([7.4, 8.4, 8.6, 8.8, 9., 9.2, 9.5, 9.7, 9.9, 10.2, 10.4, 10.7, 11., 11.2, 11.4, 11.7, 12., 12.2,
     12.4, 12.7, 13., 13.1, 13.4, 13.6, 13.9, 14.1, 14.3, 14.5, 14.7, 14.9, 15.])
 
+
+
+T1_inf += 273.15
+T2_inf += 273.15
+T3_inf += 273.15
+T4_inf += 273.15
+T5_inf += 273.15
+
 print(len(T1_inf), len(T2_inf), len(T3_inf), len(T4_inf), len(T5_inf), len(P1_inf), len(P2_inf))
 V_inf = 230.
 I_inf = .8
@@ -61,6 +75,11 @@ P1_hot = np.array([3.4, 3.35, 3.3, 3.3, 3.3, 3.3, 3.2, 3.2, 3.1, 3., 2.95, 2.8, 
 P2_hot = np.array([9.3, 8.9, 9., 9.2, 9.4, 9.6, 9.9, 10.1, 10.3, 10.5, 10.7, 10.9, 11., 11.2, 11.4, 11.6, 11.9, 12.,
     12.2, 12.3, 12.5, 12.6, 12.8, 12.9, 13., 13.1, 13.2, 13.4, 13.5, 13.6, 13.7])
 
+T1_hot += 273.15
+T2_hot += 273.15
+T3_hot += 273.15
+T4_hot += 273.15
+T5_hot += 273.15
 
 print(len(T1_hot), len(T2_hot), len(T3_hot), len(T4_hot), len(T5_hot), len(P1_hot), len(P2_hot))
 
@@ -73,9 +92,13 @@ Q = 5.* 4184. * abs(T2[0]-T2)
 Q_inf = 5.* 4184. * abs(T2_inf[0]-T2_inf)
 Q_hot = 5.* 4184. * abs(T2_hot[0]-T2_hot)
 
-epsilon = 100.*Q[1:]/W
-epsilon_inf = 100.*Q_inf[1:]/W
-epsilon_hot = 100.*Q_hot[1:]/W
+epsilon = Q[1:]/W
+epsilon_inf = Q_inf[1:]/W
+epsilon_hot = Q_hot[1:]/W
+
+epsTh = T2 / (T2- T1)
+epsTh_inf = T2_inf / abs(T2_inf- T1_inf)
+epsTh_hot = T2_hot / abs(T2_hot- T1_hot)
 
 eps, rendement = plt.subplots(constrained_layout = True)
 rendement.scatter(t, epsilon, label='finite')
@@ -86,4 +109,9 @@ rendement.set_xlabel(f't [s]')
 rendement.grid(True)
 rendement.legend()
 
-plt.show()
+H =
+
+print(epsilon[-1], epsilon_inf[-1], epsilon_hot[-1])
+print(epsTh[-1], epsTh_inf[-1], epsTh_hot[-1])
+
+#plt.show()
