@@ -1,6 +1,16 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
+params = {'legend.fontsize': 'XX-large',
+          'axes.labelsize': 'XX-large',
+          'axes.titlesize':'XX-large',
+          'xtick.labelsize':'XX-large',
+          'ytick.labelsize':'XX-large'}
+plt.rcParams.update(params)
+
+h1 = 363.
+h2 = 390.
+h3 = 231.
 
 T1 = np.array([21.8, 21.8, 20.4, 19.9, 18.6, 17.1, 17.3, 16.1, 15.6, 14.7, 14.2, 12.8, 12.2, 11.3, 10.7, 10.2, 9.8,
     8.8, 8.4, 8.1, 7.6, 7., 6.4, 6.1, 5.7, 5.3, 4.7, 4.3, 3.9, 3.6, 3.4]) # = temp liquide 1 (gauche)
@@ -26,9 +36,12 @@ T5 += 273.15
 
 print(len(T1), len(T2), len(T3), len(T4), len(T5), len(P1), len(P2))
 
-V = 230. # tension compresseur
-I = .8 #courant compresseur
+V = 230.  # tension compresseur
+I = .8  # courant compresseur
 
+h1_inf = 370.
+h2_inf = 395.
+h3_inf = 234.
 
 T1_inf = np.array([22.3, 21.2, 21.1, 20.8, 20.9, 20.7, 20.8, 20.2, 20.1, 20.2, 20.4, 20.5, 20.3, 20.1, 20.1, 20.,
     19.8, 19.9, 19.8, 19.7, 19.7, 19.3, 19.4, 19.3, 19.4, 19.3, 19.2, 18.9, 19.2, 19.2, 19.1])
@@ -58,6 +71,10 @@ print(len(T1_inf), len(T2_inf), len(T3_inf), len(T4_inf), len(T5_inf), len(P1_in
 V_inf = 230.
 I_inf = .8
 
+h1_hot = 369.
+h2_hot = 400.
+h3_hot = 230.
+
 
 T1_hot = np.array([20.2, 19.1, 18.3, 17.4, 16.4, 15.7, 14.9, 14., 13.3, 12.6, 11.6, 11.3, 10.8, 9.9, 9.4, 9., 8.4, 7.9,
     7.5, 7.1, 6.7, 6.3, 5.7, 5.4, 4.9, 4.7, 4.2, 3.8, 3.4, 3.3, 3.])
@@ -86,32 +103,58 @@ print(len(T1_hot), len(T2_hot), len(T3_hot), len(T4_hot), len(T5_hot), len(P1_ho
 V_hot = 230.
 I_hot = .8
 t = np.arange(1,31)*60.
+print(len(t))
 W = V*I*t
 
 Q = 5.* 4184. * abs(T2[0]-T2)
 Q_inf = 5.* 4184. * abs(T2_inf[0]-T2_inf)
 Q_hot = 5.* 4184. * abs(T2_hot[0]-T2_hot)
 
+Qp = 5.* 4184. * abs(T1[0]-T1)
+Qp_inf = 5.* 4184. * abs(T1_inf[0]-T1_inf)
+Qp_hot = 5.* 4184. * abs(T1_hot[0]-T1_hot)
+
 epsilon = Q[1:]/W
 epsilon_inf = Q_inf[1:]/W
 epsilon_hot = Q_hot[1:]/W
 
-epsTh = T2 / (T2- T1)
-epsTh_inf = T2_inf / abs(T2_inf- T1_inf)
-epsTh_hot = T2_hot / abs(T2_hot- T1_hot)
+epsTh = T2 / (T2 - T1)
+epsTh_inf = T2_inf / abs(T2_inf - T1_inf)
+epsTh_hot = T2_hot / abs(T2_hot - T1_hot)
 
-eps, rendement = plt.subplots(constrained_layout = True)
-rendement.scatter(t, epsilon, label='finite')
-rendement.scatter(t, epsilon_inf, label = 'infinite')
-rendement.scatter(t, epsilon_hot, label='hot finite')
-rendement.set_ylabel(r'$\epsilon$')
-rendement.set_xlabel(f't [s]')
-rendement.grid(True)
-rendement.legend()
-
-H =
+epsMax = (h2-h3)/(h2-h1)
+epsMax_inf = (h2_inf -h3_inf)/(h2_inf -h1_inf)
+epsMax_hot = (h2_hot -h3_hot)/(h2_hot -h1_hot)
 
 print(epsilon[-1], epsilon_inf[-1], epsilon_hot[-1])
 print(epsTh[-1], epsTh_inf[-1], epsTh_hot[-1])
+print(epsMax, epsMax_inf, epsMax_hot)
 
-#plt.show()
+chal, chaleurTrans = plt.subplots(constrained_layout = True)
+chaleurTrans.scatter(t, Q[1:]/1000., marker = 'x', c='b', label=f'F-C')
+chaleurTrans.scatter(t, Q_inf[1:]/1000., marker='D', c='r', label=f'I-H')
+chaleurTrans.scatter(t, Q_hot[1:]/1000., marker='1', c='k', label=f'F-H')
+chaleurTrans.scatter(t, W/1000., marker = '+', label=f'compressor\'s work')
+chaleurTrans.set_xlabel(f't [s]')
+chaleurTrans.set_ylabel(f'Q [kJ]')
+chaleurTrans.grid(True)
+chaleurTrans.legend()
+
+chal, chaleurPrise = plt.subplots(constrained_layout = True)
+chaleurPrise.scatter(t, Qp[1:]/1000., marker = 'x', c='b', label=f'F-C')
+chaleurPrise.scatter(t, Qp_inf[1:]/1000., marker='D', c='r', label=f'I-H')
+chaleurPrise.scatter(t, Qp_hot[1:]/1000., marker='1', c='k', label=f'F-H')
+chaleurPrise.scatter(t, W/1000., marker = '+', label=f'compressor\'s work')
+chaleurPrise.set_xlabel(f't [s]')
+chaleurPrise.set_ylabel(f'Q [kJ]')
+chaleurPrise.grid(True)
+chaleurPrise.legend()
+
+perteE = 5.* 4184. * (T2[1:] + T1[1:]) -  5.* 4184. * (T2[0] + T1[0])
+
+chal, perteEner = plt.subplots(constrained_layout = True)
+perteEner.scatter(t, perteE/1000., marker = 'x', c='b')
+perteEner.set_xlabel(f't [s]')
+perteEner.set_ylabel(r'$\mathrm{E - E_0 - W}$ [kJ]')
+perteEner.grid(True)
+plt.show()
