@@ -1,6 +1,7 @@
 #pragma once
 
 #include"tokenization.hpp"
+#include <cmath>
 #include <cstddef>
 #include <cstdlib>
 #include <exception>
@@ -8,6 +9,8 @@
 #include <iostream>
 #include <optional>
 #include <sstream>
+#include <stack>
+#include <utility>
 #include <vector>
 #include "TokensToFunc.hpp"
 #include "tokenToC.hpp"
@@ -92,22 +95,19 @@ public:
         }
     }
 
-    void seperateExpressions (){
-        while (!m_tokens.empty()){
-            expression newExpr = expression({});
-            while(peek(2).value().type != TokenType::Lpar || peek(2).value().type != TokenType::Deriv
-                  || !m_tokens.empty() || peek().value().type != TokenType::equal || peek().value().type != TokenType::Deriv){
-                newExpr.addToken(m_tokens.at(0));
-                m_tokens.erase(m_tokens.begin());
+    TokenNode seperateExpressions (std::span<Token> tokens){
+        for (size_t i(0); i < tokens.size(); ++i) {
+            if (peek(i).value().type == TokenType::Lpar || peek(i).value().type == TokenType::Deriv)
+            if(isoperator(peek(i).value().type)){
+                TokenNode root(tokens.at(i));
+                root.setLeft(seperateExpressions(tokens.subspan(0,i-1));
+                root.setRight(seperateExpressions(tokens.subspan(i+1)));
             }
-            ExprNode newNode = ExprNode(newExpr);
         }
-
     }
 
     void parseDerivation(){
         expect(TokenType::Lspar);
-
     }
 
     void parseValue(){}
@@ -187,6 +187,11 @@ public:
         }
         std::cerr << "Error : expecting another type\n";
         exit(EXIT_FAILURE);
+    }
+
+    inline bool isoperator(TokenType const& token) const{
+        return token==TokenType::add || token==TokenType::sub || token==TokenType::mult || token==TokenType::div ||
+        token==TokenType::fact || token==TokenType::pow;
     }
 
 };

@@ -80,6 +80,7 @@ public:
 
     std::optional<NodeStmt> parse_stmt(){
         if(peek().has_value() && peek().value().type == TokenType::exp){
+            consume();
             expect(TokenType::Lpar);
             NodeStmtFunc stmt_func({.type = TokenType::exp});
             if(auto node_expr = parse_expr()){
@@ -90,23 +91,47 @@ public:
             }
             expect(TokenType::Rpar);
             return NodeStmt {.stmt = stmt_func};
+        } else if (peek().has_value() && peek().value().type == TokenType::Let){
+            consume();
+            NodeStmtLet stmt_let = {.ident = expect(TokenType::variable)};
+            expect(TokenType::equal);
+            if(auto expr = parse_expr()){
+                stmt_let.expr = expr.value();
+            }
+            else {
+                std::cerr << "Error : Not a valide expression for assignment\n" ;
+                exit(EXIT_FAILURE);
+            }
+            expect(TokenType::semi);
+            return NodeStmt{.stmt = stmt_let};
         }
-
+        return {};
     }
 
-    inline void expect(TokenType type) {
+    std::optional<NodeProg> parse_prog(){
+        NodeProg prog;
+        while (peek().has_value()) {
+            if(auto stmt = parse_stmt()){
+                prog.stmts.push_back(stmt.value());
+            } else {
+                std::cerr << "Error : Invalid Statement\n";
+                exit(EXIT_FAILURE);
+            }
+        }
+    }
+
+    inline Token expect(TokenType type) {
         if(!peek().has_value() || peek().value().type != type) {
             std::cerr << "Error : not expecting : "  << static_cast<int>(m_tokens.at(m_index).type) << " (was expecting " << static_cast<int>(type) << std::endl;
             exit(EXIT_FAILURE);
         }
-        consume();
+        return consume();
     }
 
-    void expect(std::vector<TokenType> types) {
+    Token expect(std::vector<TokenType> types) {
         for (auto type : types){
             if(peek().has_value() && peek().value().type == type) {
-                consume();
-                break;
+                return consume();
             }
         }
         std::cerr << "Error : expecting another type\n";

@@ -10,87 +10,147 @@
 \section{formules importantes}
 \subsection {Théorème de Gauss}
 \begin{equation}
-    \oint_S \vec{A} \cdot d\vec{s} = \int_V \nabla \cdot \vec{A} dV
-    \label{The. Gauss}
+	\oint_S \vec{A} \cdot d\vec{s} = \int_V \nabla \cdot \vec{A} dV
+	\label{The. Gauss}
 \end{equation}
 \begin{equation}
-    \oint_S f d\vec{s} = \int_V \nabla f dV
+	\oint_S f d\vec{s} = \int_V \nabla f dV
 \end{equation}
 \subsection{Théorème de Stokes}
 \begin{equation}
-    \oint_C \vec{A} \cdot d\vec{l} = \int \nabla \times \vec{A} d\vec{s}
+	\oint_C \vec{A} \cdot d\vec{l} = \int \nabla \times \vec{A} d\vec{s}
 \end{equation}
 \begin{equation}
-    \oint_C d d\vec{l} = - \int_S \nabla f \times d\vec{s}
+	\oint_C d d\vec{l} = - \int_S \nabla f \times d\vec{s}
 \end{equation}
 \section{Fluidique}
 \subsection{Equation de continuité}
 \begin{equation}
-    \frac{\partial \rho}{\partial t} + \nabla \cdot \left(\rho \vec{v}\right) = 0
+	\frac{\partial \rho}{\partial t} + \nabla \cdot \left(\rho \vec{v}\right) = 0
 \end{equation}
 \subsection{Navier-Stokes}
 \begin{equation}
-    -\nabla P + \rho \vec{g} + \eta\nabla^2\vec{v} = \rho\frac{d\vec{v}}{dt}
+	-\nabla P + \rho \vec{g} + \eta\nabla^2\vec{v} = \rho\frac{d\vec{v}}{dt}
 \end{equation}
 \subsection{Equation d'Euler pour fluides parfaits}
 \begin{equation}
-- \nabla P + \rho \vec{g} = \rho\frac{d\vec{v}}{dt}
+	- \nabla P + \rho \vec{g} = \rho\frac{d\vec{v}}{dt}
 \end{equation}
 \begin{itemize}
-    \item P : pression [Pa]
-    \item $\vec{v}$ : vitesse [m/s]
-    \item $\rho$ : densité [kg/$m^3$]
-    \item $\eta$ : viscosité [Pa$\cdot$ s]
-    \item $\vec{g}$ : pesanteur [m/$s^2$]
+	\item P : pression [Pa]
+	\item $\vec{v}$ : vitesse [m/s]
+	\item $\rho$ : densité [kg/$m^3$]
+	\item $\eta$ : viscosité [Pa$\cdot$ s]
+	\item $\vec{g}$ : pesanteur [m/$s^2$]
 \end{itemize}
 \subsection {Equation de Bernouilli}
 Equation de Bernouilli (fluides parfaits et incompressible en écoulement stationnaire
 dans champ gravitationnelle constant dans la direction z) :
 \begin{equation}
-    \frac{1}{2}\rho v^2 + \rho g z + P = const
+	\frac{1}{2}\rho v^2 + \rho g z + P = const
 \end{equation}
 \subsection{Vitesse d'une molécule}
 A travers l'énergie :
 \begin{equation}
-E = \frac{1}{2} m v^2 \hspace{2em} and \hspace{2em}
-E = \frac{3}{2} kT \implies
-v = \sqrt{\frac{3kT}{m}}
+	E = \frac{1}{2} m v^2 \hspace{2em} and \hspace{2em}
+	E = \frac{3}{2} kT \implies
+	v = \sqrt{\frac{3kT}{m}}
 \end{equation}
 \subsection{Force lié à une pression}
 Pour une pression appliqué sur une surface, la surface subit :
 \begin{equation}
-    \vec{F} = -P \cdot S \cdot \vec{n}
+	\vec{F} = -P \cdot S \cdot \vec{n}
 \end{equation}
 Avec $\vec{n}$ étant un vecteur unitaire perpendiculaire à la surface. \\
 Et quand la pression provient d'une unité de volume :
 \begin{equation}
-    \vec{f} = - \nabla P
+	\vec{f} = - \nabla P
 \end{equation}
 De manière générale :
 \begin{equation}
-    d\vec{F} = - \nabla P dV \implies \vec{F} = -\int_V \nabla P dV = -\oint_S P d\vec{s}
+	d\vec{F} = - \nabla P dV \implies \vec{F} = -\int_V \nabla P dV = -\oint_S P d\vec{s}
 \end{equation}
 \subsection{Equilibre statique pour fluide incompressible}
 \begin{itemize}
-    \item Force de pesanteur par unité de volume: $\vec{f}_{ext} = \rho \vec{g}$
-    \item Fluide incompressible: $\rho = const$
-    \item Equilibre statique: $-\nabla P + \rho \vec{g} = 0$
-    \item Supposons: $\vec{g} = const = -g \vec{e}_z$T
+	\item Force de pesanteur par unité de volume: $\vec{f}_{ext} = \rho \vec{g}$
+	\item Fluide incompressible: $\rho = const$
+	\item Equilibre statique: $-\nabla P + \rho \vec{g} = 0$
+	\item Supposons: $\vec{g} = const = -g \vec{e}_z$T
 \end{itemize}
 \begin{align*}
-    &\implies \rho g \vec{e}_z = \nabla(\rho g z) \\
-    &\implies -\nabla P -\nabla(\rho g z) = 0  \\
-    &\implies \nabla(P + \rho g z) = 0 \implies \fbox{$P + \rho gz = const$} \\
-    \text{Si } &P(z=0) = P_0 \implies \fbox{$P(z) = P_0 - \rho gz$}
+	           & \implies \rho g \vec{e}_z = \nabla(\rho g z)                            \\
+	           & \implies -\nabla P -\nabla(\rho g z) = 0                                \\
+	           & \implies \nabla(P + \rho g z) = 0 \implies \fbox{$P + \rho gz = const$} \\
+	\text{Si } & P(z=0) = P_0 \implies \fbox{$P(z) = P_0 - \rho gz$}
 \end{align*}
 On en déduit que la pression subit par un point ne dépend que de la hauteur de la colonne de fluide \textbf{SI IL EST INCOMPRESSIBLE}.
 \subsection{Dipôles éléctriques}
 Le moment appliqué par un champs electrique $\vec{E}$: \\
 \begin{equation}
-    \vec{\tau} = \vec{p} \times \vec{E}
+	\vec{\tau} = \vec{p} \times \vec{E}
 \end{equation}
 Force applied : \\
 \begin{equation}
-    \vec{F} = \left(\vec{p} \cdot \nabla\right)\vec{E}
+	\vec{F} = \left(\vec{p} \cdot \nabla\right)\vec{E}
 \end{equation}
+
+
+\section{Magnetism}
+
+\title{Biot-Savart}
+\begin{equation}
+	\vec{dB} = \frac{\mu_0 I \vec{dl} \times \vec{\hat r}}{4 \pi r^2}
+\end{equation}
+Pour le flux à travers une surface :
+\begin{equation}
+	\phi_B = \iint_\Sigma \langle \vec{B} | \vec{dS} \rangle = \iint_\Sigma \frac{\mu_0 I }{2  \pi r} dx_1 dx_2
+\end{equation}
+
+\title{\textbf{Courant Induit}}
+\begin{align}
+	         & \vec{\nabla} \times \vec{E} = - \frac{\partial \vec{B}}{\partial t}                                         \\
+	         & I_{ind} = \frac{\Phi_{ind}}{R}, \hspace{2em} \Phi_{ind} = -\frac{\partial \phi_B}{\partial t}, \hspace{2em}
+	R = \text{Resistance}                                                                                                  \\
+	\implies & \fbox{$ I_{ind} = \frac{-\frac{\partial \phi_B}{\partial t}}{R}$}
+\end{align}
+
+Force induite par un courant dans un champs magnétique :
+
+\begin{equation}
+	d\vec{F} = I d\vec{l} \times \vec{B}
+\end{equation}
+
+Si en plus l'objet est en mouvement :
+\begin{equation}
+	\vec{F} = I (\vec{L} \times \vec B ) + I (\vec v \times \vec L \times \vec B)
+\end{equation}
+Donc cette seconde composant n'entre qu'en jeu seulement si la vitesse de déplacement est perpendiculaire au champs magnétique
+et à la longeur de la bar. et ceci n'est que valide pour un barreau mince. \\
+\noindent
+La tension généré par une inductance :
+\begin{equation*}
+	V_{induit} = -L \dot I
+\end{equation*}
+L'enérgie associé est de :
+$$
+	U = - W = -\frac{1}{2} L I^2
+$$
+Le flux, cependant, est donné par :
+$$
+	\phi_{induit} = LI
+$$
+
+\title{\textbf{Inductence mutuel}} \\ \\
+En supposant 2 sources de courant, l'inductance mutuel est :
+
+\begin{equation}
+	M_{ij} =  \frac{\phi_i}{I_j}, \hspace{2em} \phi_i = \sum_{k \neq i} \iint_\Sigma \langle B_k | dS \rangle
+\end{equation}
+
+Ce qui permer de calculé le flux induit :
+\begin{equation}
+	\Phi_{ind, i} = -\frac{\partial \phi_i}{\partial t} = - \sum_{k\neq i} M_{ik}\frac{\partial I_k}{\partial t}
+\end{equation}
+
+
 \end{document}
