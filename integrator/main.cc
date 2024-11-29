@@ -17,6 +17,5 @@ int main(int argc, char* argv[]){
     Tokenizer lexer(contents);
     std::vector<Token> tokens = lexer.tokenize();
     Parser parser (tokens, "outputfile.cpp");
-    parser.parse_expr();
     return EXIT_SUCCESS;
 }

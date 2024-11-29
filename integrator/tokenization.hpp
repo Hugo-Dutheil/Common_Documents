@@ -13,12 +13,13 @@
 
 
 
-enum class TokenType {Deriv, col, comma, semi, Let, exp, float_lit, Lpar, Rpar, variable, log, mult, add, sub, div, pow, equal, Lspar, Rspar, fact};
+enum class TokenType {expr, Deriv, col, comma, semi, Let, exp, float_lit, Lpar, Rpar, variable, log, mult, add, sub, div, pow, equal, Lspar, Rspar, fact};
 std::vector<std::pair<std::string, bool>> variableList;
 
 struct Token {
     TokenType type;
     std::optional<std::string> value;
+    std::optional<std::vector<Token>*> expr;
     std::string value_or(){
         if (value.has_value()) {
             return *value;
@@ -142,7 +143,7 @@ public:
                 } else if (buffer == ",") {
                     tokens.push_back({.type = TokenType::comma});
                 } else if (buffer == ":") {
-                    tokens.push_back({.type = TokenType::col})
+                    tokens.push_back({.type = TokenType::col});
                 } else {
                     std::cerr << "Error : Not a valid punctiation" << std::endl;
                     exit(EXIT_FAILURE);

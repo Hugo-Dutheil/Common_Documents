@@ -1,12 +1,14 @@
 #pragma once
 
 #include"tokenization.hpp"
+#include <span>
 #include <cmath>
 #include <cstddef>
 #include <cstdlib>
 #include <exception>
 #include <fstream>
 #include <iostream>
+#include <memory>
 #include <optional>
 #include <sstream>
 #include <stack>
@@ -39,7 +41,8 @@ private:
     std::vector<expression> expressions = {};
     expression* currentExpr = nullptr;
 
-    [[nodiscard]] inline std::optional<Token> peek(size_t ahead = 1) const {
+    [[nodiscard]] inline std::optional<Token> peek(size_t ahead = 0) const {
+        if(m_index+ahead >= m_tokens.size()){return{};}
         return currentExpr->getToken(m_index);
     }
 
@@ -57,118 +60,104 @@ private:
 public:
 
     inline explicit Parser(std::vector<Token> tokens, std::string output) : m_tokens(std::move(tokens)), outputfile(output){
-        seperateExpressions();
+        seperateExpressions(m_tokens);
+        parse_expr(m_tokens);
     };
 
-    void parse_expr (){
-        if (peek().has_value()) {
-            switch (peek().value().type) {
-                case TokenType::exp :
-                case TokenType::log : parseFunction(); break;
-
-                case TokenType::float_lit : parseValue(); break;
-
-                case TokenType::Lpar :
-                case TokenType::Lspar: openSubBuffer(); break;
-
-                case TokenType::add :
-                case TokenType::sub :
-                case TokenType::mult :
-                case TokenType::div :
-                case TokenType::pow : parseOperator(); break;
-                case TokenType::Deriv : parseDerivation(); break;
-
-                case TokenType::fact :
-
-                case TokenType::variable : parseVariable(); break;
-
-                case TokenType::Rpar :
-                case TokenType::Rspar : break;
-
-                case TokenType::Let : parseDeclaration(); break;
-                case TokenType::semi : parseEndExpr(); break;
-                case TokenType::comma : std::cerr << "Error : runaway argument, ',' out of place\n";
-                case TokenType::col : std::cerr << "Error : runaway argument, ':' out of place \n";
-
-                case TokenType::equal :  std::cerr << "Error : Expecting an object to declare before '='\n"; exit(EXIT_FAILURE);
-            }
-        }
-    }
-
-    TokenNode seperateExpressions (std::span<Token> tokens){
-        for (size_t i(0); i < tokens.size(); ++i) {
-            if (peek(i).value().type == TokenType::Lpar || peek(i).value().type == TokenType::Deriv)
+    void parse_expr (std::span<Token> tokens){
+        size_t i(0);
+        while(i < tokens.size()){
             if(isoperator(peek(i).value().type)){
                 TokenNode root(tokens.at(i));
-                root.setLeft(seperateExpressions(tokens.subspan(0,i-1));
+                root.setLeft(seperateExpressions(tokens.subspan(0,i-1)));
                 root.setRight(seperateExpressions(tokens.subspan(i+1)));
             }
         }
     }
 
-    void parseDerivation(){
-        expect(TokenType::Lspar);
-    }
 
-    void parseValue(){}
-    void openSubBuffer(){}
-    void parseOperator(){
-        if (previousToken().has_value() && (previousToken().value().type == TokenType::variable ||
-                                            previousToken().value().type == TokenType::float_lit)){
-            Token Operator = consume();
-            expect({TokenType::float_lit, TokenType::variable});
-        }
-        parse_expr();
-    }
-    void parseVariable(){
-        if (!peek().has_value()){
-            std::cerr << "Error : variable has no value\n";
-            exit(EXIT_FAILURE);
-        }
-        for (auto& variables : variableList) {
-                if(peek().value().value == variables.first) {
-                    if(variables.second){
-                        consume(); continue;
-                    } else {
-                        if (previousToken().value().type == TokenType::equal && previousToken(2).value().type == TokenType::Let){
-                            variables.second = true;
-                            consume(); continue;
+    void seperateExpressions (std::vector<Token>& tokens){
+        for (size_t i(0); i < tokens.size(); ++i) {
+            if (peek(i).value().type == TokenType::Lpar){
+                std::stack<TokenType> parStack;
+                parStack.push(TokenType::Lpar);
+                size_t j  = i+1;
+                while(peek(j).has_value() && !parStack.empty()){
+                    switch (peek(j).value().type){
+                        case TokenType::Lpar : parStack.push(TokenType::Lpar); continue;
+                        case TokenType::Rpar : parStack.pop(); continue;
+                        default: continue;
                     }
+                    j++;
                 }
-            }
-        }
-        parse_expr();
-    }
-    void parseDeclaration(){
-        expect(TokenType::equal);
-        if(peek().has_value()){
-            switch (peek().value().type) {
-                case TokenType::float_lit : {
-                    std::stringstream ss(*peek().value().value);
-                    double val;
-                    ss >> val;
-                    var newVar(val);
-                }
-                case TokenType::Lspar : {
-                    expect(TokenType::float_lit);
-                    expect(TokenType::comma);
-                    expect(TokenType::float_lit);
-                    expect(TokenType::Rspar);
-                }
-                default: parse_expr();
+                std::vector<Token> subBuff(tokens.begin()+i, tokens.begin()+j);
+                tokens.insert(tokens.begin()+j, Token({.type = TokenType::expr, .expr = new std::vector<Token>(subBuff)}));
+                tokens.erase(tokens.begin()+ i, tokens.begin()+j);
+                seperateExpressions(subBuff);
             }
         }
     }
-    void parseEndExpr(){}
-    void parseAssignment(){}
 
-    void parseFunction(){
-        Token funcToken = consume();
+    // void parseDerivation(){
+    //     expect(TokenType::Lspar);
+    // }
 
-        expect(TokenType::Lpar);
-        parse_expr();
-        expect(TokenType::Rpar);
-    }
+    // void parseValue(){}
+    // void openSubBuffer(){}
+    // void parseOperator(){
+    //     if (previousToken().has_value() && (previousToken().value().type == TokenType::variable ||
+    //                                         previousToken().value().type == TokenType::float_lit)){
+    //         Token Operator = consume();
+    //         expect({TokenType::float_lit, TokenType::variable});
+    //     }
+    //     parse_expr();
+    // }
+    // void parseVariable(){
+    //     if (!peek().has_value()){
+    //         std::cerr << "Error : variable has no value\n";
+    //         exit(EXIT_FAILURE);
+    //     }
+    //     for (auto& variables : variableList) {
+    //             if(peek().value().value == variables.first) {
+    //                 if(variables.second){
+    //                     consume(); continue;
+    //                 } else {
+    //                     if (previousToken().value().type == TokenType::equal && previousToken(2).value().type == TokenType::Let){
+    //                         variables.second = true;
+    //                         consume(); continue;
+    //                 }
+    //             }
+    //         }
+    //     }
+    //     parse_expr();
+    // }
+    // void parseDeclaration(){
+    //     expect(TokenType::equal);
+    //     if(peek().has_value()){
+    //         switch (peek().value().type) {
+    //             case TokenType::float_lit : {
+    //                 var newVar(expression(consume()));
+    //             }
+    //             case TokenType::Lspar : {
+    //                 expect(TokenType::float_lit);
+    //                 expect(TokenType::comma);
+    //                 expect(TokenType::float_lit);
+    //                 expect(TokenType::Rspar);
+    //             }
+    //             default: parse_expr();
+    //         }
+    //     }
+    // }
+    // void parseEndExpr(){}
+    // void parseAssignment(){}
+
+    // void parseFunction(){
+    //     Token funcToken = consume();
+
+    //     expect(TokenType::Lpar);
+    //     parse_expr();
+    //     expect(TokenType::Rpar);
+    // }
 
     inline void expect(TokenType type) {
         if(!peek().has_value() || peek().value().type != type) {
