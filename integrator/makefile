@@ -1,7 +1,7 @@
 CXX = g++
 CC  = $(CXX)
 
-CXXFLAGS = -std=c++20  # C++11, ou autre suivant vos préférences
+CXXFLAGS = -std=c++23  # C++11, ou autre suivant vos préférences
 
 # Partie commentée : choisissez les options que vous voulez avoir
 #                    en décommentant la/les lignes correspondantes

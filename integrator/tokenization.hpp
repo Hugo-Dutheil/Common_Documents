@@ -87,6 +87,7 @@ public:
                         if (buffer == variable.first) {
                             tokens.push_back({.type = TokenType::variable, .value = buffer});
                             isAVariable = true;
+                            std::cout << "Just found a variable (" << buffer <<")!\n";
                             continue;
                         }
                     }
@@ -94,6 +95,7 @@ public:
                         std::cerr << "Not a valid word" << std::endl;
                         exit(EXIT_FAILURE);
                     }
+                    buffer.clear();
                 }
             }
             else if(std::isdigit(peek().value())) {
@@ -145,7 +147,7 @@ public:
                 } else if (buffer == ":") {
                     tokens.push_back({.type = TokenType::col});
                 } else {
-                    std::cerr << "Error : Not a valid punctiation" << std::endl;
+                    std::cerr << "Error : Not a valid punctuation" << std::endl;
                     exit(EXIT_FAILURE);
                 }
                 buffer.clear();

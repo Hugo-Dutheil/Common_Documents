@@ -43,7 +43,7 @@ private:
 
     [[nodiscard]] inline std::optional<Token> peek(size_t ahead = 0) const {
         if(m_index+ahead >= m_tokens.size()){return{};}
-        return currentExpr->getToken(m_index);
+        return m_tokens.at(m_index+ahead);
     }
 
     inline Token consume() {
@@ -64,15 +64,59 @@ public:
         parse_expr(m_tokens);
     };
 
-    void parse_expr (std::span<Token> tokens){
-        size_t i(0);
-        while(i < tokens.size()){
-            if(isoperator(peek(i).value().type)){
-                TokenNode root(tokens.at(i));
-                root.setLeft(seperateExpressions(tokens.subspan(0,i-1)));
-                root.setRight(seperateExpressions(tokens.subspan(i+1)));
+    // [[nodiscard]] std::optional<TokenNode> parse_expr (std::span<Token> const tokens) const {
+    //     size_t i(0);
+    //     while(i < tokens.size()){
+    //         if(isoperator(peek(i).value().type)){
+    //             TokenNode root(tokens[i]);
+    //             const int max = tokens.size();
+    //             switch (i) {
+    //                 case 0 :
+    //                 case max-1 : std::cerr << "Error : operator all alone (just like you)\n"; exit(EXIT_FAILURE);
+
+    //                 case 1 : root.setLeft(TokenNode(tokens[0]));
+    //                 root.setRight(*parse_expr(tokens.subspan(i+1)));continue;
+
+    //                 case (max-2) : root.setRight(TokenNode(tokens[i+1]));
+    //                 root.setLeft(*parse_expr(tokens.subspan(0,i-1)));continue;
+
+    //                 default : {
+    //                     root.setLeft(*parse_expr(tokens.subspan(0,i-1)));
+    //                     root.setRight(*parse_expr(tokens.subspan(i+1)));
+    //                 }
+    //             }
+    //         }
+    //         i++;
+    //     }
+    //     return {};
+    // }
+
+    [[nodiscard]] std::optional<TokenNode> parse_expr (std::span<Token> const tokens) const {
+        size_t i = 0;
+        while (i < tokens.size()) {
+            if (isoperator(peek(i).value().type)) {
+                TokenNode root(tokens[i]);
+
+                if (i == 0 || i == tokens.size() - 1) {
+                    std::cerr << "Error: operator all alone (just like you)\n";
+                    exit(EXIT_FAILURE);
+                } else if (i == 1) {
+                    root.setLeft(TokenNode(tokens[0]));
+                    root.setRight(*parse_expr(tokens.subspan(i + 1)));
+                    return root;
+                } else if (i == tokens.size() - 2) {
+                    root.setRight(TokenNode(tokens[i + 1]));
+                    root.setLeft(*parse_expr(tokens.subspan(0, i)));
+                    return root;
+                } else {
+                    root.setLeft(*parse_expr(tokens.subspan(0, i)));
+                    root.setRight(*parse_expr(tokens.subspan(i + 1)));
+                    return root;
+                }
             }
+            i++;
         }
+        return {};
     }
 
 
