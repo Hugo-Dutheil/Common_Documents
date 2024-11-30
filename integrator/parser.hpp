@@ -95,6 +95,7 @@ public:
         size_t i = 0;
         while (i < tokens.size()) {
             if (isoperator(peek(i).value().type)) {
+                std::cout << "just created a new node !\n";
                 TokenNode root(tokens[i]);
 
                 if (i == 0 || i == tokens.size() - 1) {
@@ -122,22 +123,47 @@ public:
 
     void seperateExpressions (std::vector<Token>& tokens){
         for (size_t i(0); i < tokens.size(); ++i) {
-            if (peek(i).value().type == TokenType::Lpar){
+            if (tokens.at(i).type == TokenType::Lpar){
                 std::stack<TokenType> parStack;
                 parStack.push(TokenType::Lpar);
                 size_t j  = i+1;
-                while(peek(j).has_value() && !parStack.empty()){
-                    switch (peek(j).value().type){
-                        case TokenType::Lpar : parStack.push(TokenType::Lpar); continue;
-                        case TokenType::Rpar : parStack.pop(); continue;
-                        default: continue;
+                while(j < tokens.size() && !parStack.empty()){
+                    switch (tokens.at(j).type){
+                        case TokenType::Lpar : parStack.push(TokenType::Lpar); break;
+                        case TokenType::Rpar : parStack.pop(); break;
+                        default: break;
                     }
-                    j++;
+                    ++j;
                 }
                 std::vector<Token> subBuff(tokens.begin()+i, tokens.begin()+j);
                 tokens.insert(tokens.begin()+j, Token({.type = TokenType::expr, .expr = new std::vector<Token>(subBuff)}));
                 tokens.erase(tokens.begin()+ i, tokens.begin()+j);
                 seperateExpressions(subBuff);
+            }
+        }
+    }
+
+    void parseFunctions (){
+        m_index = m_tokens.size()-1;
+        while(m_index!= 0){
+            if(peek().has_value() && isFunc(peek().value().type)){
+                size_t startFunc = m_index;
+                TokenType type = consume().type; // consuming the function token
+                expect(TokenType::Lspar);
+                std::vector<Token> expr;
+                unsigned short int parCounter = 1;
+                while(peek().has_value()){
+                    if (peek().value().type == TokenType::Lspar) {
+                        parCounter += 1;
+                    } else if (peek().value().type == TokenType::Rspar) parCounter -=1;
+                    if (parCounter == 0) break;
+                    else{
+                        expr.push_back(consume());
+                    }
+                }
+                expect(TokenType::Rspar);
+                m_tokens.erase(m_tokens.begin()+startFunc, m_tokens.begin()+m_index);
+                m_tokens.insert( m_tokens.begin()+startFunc, Token({.type = type, .expr = new std::vector<Token>(expr)}));
             }
         }
     }
@@ -225,6 +251,10 @@ public:
     inline bool isoperator(TokenType const& token) const{
         return token==TokenType::add || token==TokenType::sub || token==TokenType::mult || token==TokenType::div ||
         token==TokenType::fact || token==TokenType::pow;
+    }
+
+    inline bool isFunc(TokenType const& token) const{
+        return  token==TokenType::log || token==TokenType::exp;
     }
 
 };
