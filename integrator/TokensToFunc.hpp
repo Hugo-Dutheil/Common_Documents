@@ -63,19 +63,32 @@ struct hyperGeo {
     }
 };
 
-class expression {
+struct expression {
 
-private :
     std::vector<Token> tokenList;
     std::vector<var> LocalVarList ();
-public :
+
     explicit expression(std::vector<Token> const& tokens) : tokenList(tokens){}
 
     inline std::optional<Token> getToken(size_t const& where) const{
         if(where >= tokenList.size()) return{};
         return tokenList.at(where);
     }
+    inline std::vector<Token> getTokens()const {return tokenList;}
+
     inline void addToken(Token const& token){
         tokenList.push_back(token);
     }
+
+    inline void removeToken(size_t const& where){
+        tokenList.erase(tokenList.begin() + where);
+    }
+    inline void removeToken(size_t const& from, size_t const& to){
+        tokenList.erase(tokenList.begin() + from, tokenList.begin()+to);
+    }
+
+    inline void addToken(size_t const& where, Token token){
+        tokenList.insert(tokenList.begin()+where, token);
+    }
+
 };

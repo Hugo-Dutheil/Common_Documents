@@ -1,5 +1,2 @@
 Let x = 1;
-Let y = exp(5)*[12/4]+1^2;
-Let z = y;
-Let u = D[y, x, 3];
-Let w = D[D[z, x,1],y,1];
+Let y = exp[5]*(12/4)+1^2;

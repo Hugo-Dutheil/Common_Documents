@@ -18,11 +18,6 @@
 #include "tokenToC.hpp"
 #include "node.hpp"
 
-struct NodeOpenSubExpr {
-    std::optional<Token> Lspar;
-    std::optional<Token> Lpar;
-};
-
 struct NodeExpr {
     Token int_lit;
 };
@@ -30,28 +25,28 @@ struct NodeFunction {
     NodeExpr expr;
 };
 
-
-
 class Parser {
 
 private:
     std::vector<Token> m_tokens;
     size_t m_index = 0;
+    TokenNode* rootNode = nullptr;
+    std::vector<expression> exprs;
+    expression* currentExpr;
+
     std::string outputfile;
-    std::vector<expression> expressions = {};
-    expression* currentExpr = nullptr;
 
     [[nodiscard]] inline std::optional<Token> peek(size_t ahead = 0) const {
-        if(m_index+ahead >= m_tokens.size()){return{};}
-        return m_tokens.at(m_index+ahead);
+        if(m_index+ahead >= currentExpr->tokenList.size()){return{};}
+        return currentExpr->tokenList.at(m_index+ahead);
     }
 
     inline Token consume() {
-        return m_tokens.at(m_index++);
+        return currentExpr->tokenList.at(m_index++);
     }
 
     [[nodiscard]] inline std::optional<Token> previousToken(size_t const& before = 1) const {
-        if (m_index-before >= 0) return m_tokens.at(m_index - before);
+        if (m_index-before >= 0) return currentExpr->tokenList.at(m_index - before);
         std::cerr << "Trying to access before 1st token\n";
         exit(EXIT_FAILURE);
     }
@@ -60,56 +55,58 @@ private:
 public:
 
     inline explicit Parser(std::vector<Token> tokens, std::string output) : m_tokens(std::move(tokens)), outputfile(output){
-        seperateExpressions(m_tokens);
-        parse_expr(m_tokens);
+        currentExpr = new expression(m_tokens);
+        seperateExpr();
+        for(size_t i(0); i < exprs.size(); ++i){
+            currentExpr = new expression(exprs[i]);
+            parseFunctions();
+            parsePar(currentExpr->tokenList);
+            rootNode = new TokenNode(*parse_expr(currentExpr->tokenList));
+        }
+            currentExpr = nullptr;
+            delete currentExpr;
     };
 
-    // [[nodiscard]] std::optional<TokenNode> parse_expr (std::span<Token> const tokens) const {
-    //     size_t i(0);
-    //     while(i < tokens.size()){
-    //         if(isoperator(peek(i).value().type)){
-    //             TokenNode root(tokens[i]);
-    //             const int max = tokens.size();
-    //             switch (i) {
-    //                 case 0 :
-    //                 case max-1 : std::cerr << "Error : operator all alone (just like you)\n"; exit(EXIT_FAILURE);
-
-    //                 case 1 : root.setLeft(TokenNode(tokens[0]));
-    //                 root.setRight(*parse_expr(tokens.subspan(i+1)));continue;
-
-    //                 case (max-2) : root.setRight(TokenNode(tokens[i+1]));
-    //                 root.setLeft(*parse_expr(tokens.subspan(0,i-1)));continue;
-
-    //                 default : {
-    //                     root.setLeft(*parse_expr(tokens.subspan(0,i-1)));
-    //                     root.setRight(*parse_expr(tokens.subspan(i+1)));
-    //                 }
-    //             }
-    //         }
-    //         i++;
-    //     }
-    //     return {};
-    // }
+    void seperateExpr (){
+        m_index = 0;
+        std::vector<Token> tokenBuf;
+        while(peek().has_value()){
+            while(peek().value().type != TokenType::semi){
+                tokenBuf.push_back(consume());
+            }
+            exprs.push_back(expression(tokenBuf));
+            tokenBuf.clear();
+            consume(); //consume the ;
+        }
+    }
 
     [[nodiscard]] std::optional<TokenNode> parse_expr (std::span<Token> const tokens) const {
         size_t i = 0;
-        while (i < tokens.size()) {
+        while (i < tokens.size()) { // here I m reading through peek but peek is looking at the current expression and not the subspan, need to replace all the peek by manual .at() checks
             if (isoperator(peek(i).value().type)) {
                 std::cout << "just created a new node !\n";
                 TokenNode root(tokens[i]);
+                std::cout << "Containing operator : " << static_cast<int>(tokens[i].type) << std::endl;
 
                 if (i == 0 || i == tokens.size() - 1) {
                     std::cerr << "Error: operator all alone (just like you)\n";
+                    std::cerr.flush();
                     exit(EXIT_FAILURE);
                 } else if (i == 1) {
+                    std::cout << "Operator on the edge, filling out left child\n";
+                    std::cout.flush();
                     root.setLeft(TokenNode(tokens[0]));
                     root.setRight(*parse_expr(tokens.subspan(i + 1)));
                     return root;
                 } else if (i == tokens.size() - 2) {
+                    std::cout << "Operator on the edge, filling out right child\n";
+                    std::cout.flush();
                     root.setRight(TokenNode(tokens[i + 1]));
                     root.setLeft(*parse_expr(tokens.subspan(0, i)));
                     return root;
                 } else {
+                    std::cout << "Simply parsing the subspans\n";
+                    std::cout.flush();
                     root.setLeft(*parse_expr(tokens.subspan(0, i)));
                     root.setRight(*parse_expr(tokens.subspan(i + 1)));
                     return root;
@@ -121,30 +118,30 @@ public:
     }
 
 
-    void seperateExpressions (std::vector<Token>& tokens){
+    void parsePar (std::vector<Token>& tokens){
         for (size_t i(0); i < tokens.size(); ++i) {
             if (tokens.at(i).type == TokenType::Lpar){
-                std::stack<TokenType> parStack;
-                parStack.push(TokenType::Lpar);
+                unsigned short int parCounter = 1;
                 size_t j  = i+1;
-                while(j < tokens.size() && !parStack.empty()){
-                    switch (tokens.at(j).type){
-                        case TokenType::Lpar : parStack.push(TokenType::Lpar); break;
-                        case TokenType::Rpar : parStack.pop(); break;
-                        default: break;
-                    }
+                while(j < tokens.size()){
+                    std::cout << "I was called\n";
+                    if(tokens.at(j).type == TokenType::Lpar){parCounter +=1;}
+                    else if(tokens.at(j).type == TokenType::Rpar){parCounter -=1;}
+                    if(parCounter == 0){break;}
                     ++j;
                 }
-                std::vector<Token> subBuff(tokens.begin()+i, tokens.begin()+j);
-                tokens.insert(tokens.begin()+j, Token({.type = TokenType::expr, .expr = new std::vector<Token>(subBuff)}));
-                tokens.erase(tokens.begin()+ i, tokens.begin()+j);
-                seperateExpressions(subBuff);
+                std::cout << "J = " << j << " " << i << " and the size of tokens = " << tokens.size() << std::endl;
+                std::vector<Token> subBuff(tokens.begin()+i +1, tokens.begin()+j -1);
+                std::cout << "Left token = " << static_cast<int>(tokens.at(i).type) << "\n Right one = " << static_cast<int>(tokens.at(j).type) << std::endl;
+                tokens.erase(tokens.begin()+ i, tokens.begin()+j+1);
+                tokens.insert(tokens.begin()+i, Token({.type = TokenType::expr, .expr = new std::vector<Token>(subBuff)}));
+                parsePar(subBuff);
             }
         }
     }
 
     void parseFunctions (){
-        m_index = m_tokens.size()-1;
+        m_index = currentExpr->tokenList.size()-1;
         while(m_index!= 0){
             if(peek().has_value() && isFunc(peek().value().type)){
                 size_t startFunc = m_index;
@@ -155,6 +152,7 @@ public:
                 while(peek().has_value()){
                     if (peek().value().type == TokenType::Lspar) {
                         parCounter += 1;
+                        consume();
                     } else if (peek().value().type == TokenType::Rspar) parCounter -=1;
                     if (parCounter == 0) break;
                     else{
@@ -162,9 +160,11 @@ public:
                     }
                 }
                 expect(TokenType::Rspar);
-                m_tokens.erase(m_tokens.begin()+startFunc, m_tokens.begin()+m_index);
-                m_tokens.insert( m_tokens.begin()+startFunc, Token({.type = type, .expr = new std::vector<Token>(expr)}));
+                currentExpr->tokenList.erase(currentExpr->tokenList.begin()+startFunc, currentExpr->tokenList.begin()+m_index);
+                currentExpr->tokenList.insert( currentExpr->tokenList.begin()+startFunc, Token({.type = type, .expr = new std::vector<Token>(expr)}));
+                m_index = startFunc;
             }
+            --m_index;
         }
     }
 
@@ -231,7 +231,7 @@ public:
 
     inline void expect(TokenType type) {
         if(!peek().has_value() || peek().value().type != type) {
-            std::cerr << "Error : not expecting : "  << static_cast<int>(m_tokens.at(m_index).type) << " (was expecting " << static_cast<int>(type) << std::endl;
+            std::cerr << "Error : not expecting : "  << static_cast<int>(m_tokens.at(m_index).type) << " (was expecting " << static_cast<int>(type) << ")" << std::endl;
             exit(EXIT_FAILURE);
         }
         consume();
@@ -250,7 +250,7 @@ public:
 
     inline bool isoperator(TokenType const& token) const{
         return token==TokenType::add || token==TokenType::sub || token==TokenType::mult || token==TokenType::div ||
-        token==TokenType::fact || token==TokenType::pow;
+        token==TokenType::pow;
     }
 
     inline bool isFunc(TokenType const& token) const{
