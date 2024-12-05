@@ -6,16 +6,22 @@ CXXFLAGS = -std=c++23  # C++11, ou autre suivant vos préférences
 # Partie commentée : choisissez les options que vous voulez avoir
 #                    en décommentant la/les lignes correspondantes
 #
-CXXFLAGS += -pedantic -Wall       # pour les purs et durs
+# CXXFLAGS += -pedantic -Wall       # pour les purs et durs
 CXXFLAGS += -g                  # pour debugger
-# CXXFLAGS += -O2                 # pour optimiser la vitesse
+CXXFLAGS += -O2                 # pour optimiser la vitesse
 
-all:: main
+binaries=main
 
-customMath.o : customMath.cpp customMath.hpp
+all: clean $(binaries)
 
-tokenToC.o : tokenToC.cpp tokenToC.hpp
+customMath.o: customMath.cpp customMath.hpp
 
-main.o : main.cc tokenization.hpp parser.hpp TokensToFunc.hpp
+tokenToC.o: tokenToC.cpp tokenToC.hpp
 
-main : main.o
+main.o: main.cc tokenization.hpp parser.hpp TokensToFunc.hpp
+
+main: main.o
+
+.PHONY: clean
+clean:
+	rm -f $(binaries) *.o

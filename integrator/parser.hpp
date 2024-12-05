@@ -77,7 +77,7 @@ public:
         delete currentExpr;
 
 
-        std::cout << rootNodes.at(1)->Right()->Right()->Left()->getSelf() << std::endl;
+        std::cout << *rootNodes.at(1)->Right()->Right()->Left() << std::endl;
 
     };
 
@@ -112,20 +112,20 @@ public:
                 } else if (i == 1) {
                     std::cout << "Operator on the edge, filling out left child\n";
                     std::cout.flush();
-                    root.setLeft(TokenNode(tokens[0]));
-                    root.setRight(*parse_expr(tokens.subspan(i + 1)));
+                    root.setLeft(new TokenNode(tokens[0]));
+                    root.setRight(new TokenNode(*parse_expr(tokens.subspan(i + 1))));
                     return root;
                 } else if (i == tokens.size() - 2) {
                     std::cout << "Operator on the edge, filling out right child\n";
                     std::cout.flush();
-                    root.setRight(TokenNode(tokens[i + 1]));
-                    root.setLeft(*parse_expr(tokens.subspan(0, i)));
+                    root.setRight(new TokenNode(tokens[i + 1]));
+                    root.setLeft(new TokenNode(*parse_expr(tokens.subspan(0, i))));
                     return root;
                 } else {
                     std::cout << "Simply parsing the subspans\n";
                     std::cout.flush();
-                    root.setLeft(*parse_expr(tokens.subspan(0, i)));
-                    root.setRight(*parse_expr(tokens.subspan(i + 1)));
+                    root.setLeft(new TokenNode(*parse_expr(tokens.subspan(0, i))));
+                    root.setRight(new TokenNode(*parse_expr(tokens.subspan(i + 1))));
                     return root;
                 }
             }

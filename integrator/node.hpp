@@ -2,32 +2,33 @@
 
 #include "TokensToFunc.hpp"
 #include "tokenization.hpp"
+#include <memory>
 #include <ostream>
 #include <random>
 #include <string>
 #include <sstream>
+
 class Node {
 
-private:
-    Node* left;
-    Node* right;
+protected:
+    std::unique_ptr<Node> left;
+    std::unique_ptr<Node> right;
 
 public:
-    explicit Node (Node* _left = nullptr, Node* _right = nullptr)
-    : left(_left), right(_right) {}
-
-    ~Node (){
-        left = nullptr; delete left;
-        right = nullptr; delete right;
+    explicit Node (std::unique_ptr<Node> _left = nullptr, std::unique_ptr<Node> _right = nullptr)
+    {
+        left = std::move(_left);
+        right= std::move(_right);
     }
 
-    inline void setLeft(Node _left){left = new Node(_left);}
-    inline void setRight(Node _right){right = new Node(_right);}
-    virtual inline Node* getSelf(){return this;};
+    ~Node () = default;
 
-    inline Node* Left() {return left->getSelf();}
-    inline Node* Right() {return right->getSelf();}
-    virtual std::string display() const{return "Kill yourself\n";}
+    inline void setLeft(std::unique_ptr<Node> _left){left = std::move(_left);}
+    inline void setRight(std::unique_ptr<Node> _right){right = std::move(_right);}
+
+    inline Node* Left() {return this->left.get();}
+    inline Node* Right() const {return this->right.get();}
+    virtual std::string display() const{return "Kill yourself, now\n";}
 
     friend std::ostream& operator<<(std::ostream& output, Node const& obj);
 };
@@ -41,7 +42,7 @@ class TokenNode : public Node {
 private:
     Token data;
 public:
-    explicit TokenNode (Token const& _data, Node* _left = nullptr, Node* _right = nullptr)
+    explicit TokenNode (Token const& _data, std::unique_ptr<Node> _left = nullptr, std::unique_ptr<Node> _right = nullptr)
     : data(_data), Node(_left, _right){}
     inline Token Data(){return data;}
     inline void setData(Token const& _data){data = _data;}
