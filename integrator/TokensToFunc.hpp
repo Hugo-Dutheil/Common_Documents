@@ -6,6 +6,7 @@
 #include <cstdlib>
 #include <iostream>
 #include <optional>
+#include <string>
 #include <vector>
 #include "constants.hpp"
 #include "customMath.hpp"
@@ -17,11 +18,12 @@ class expression;
 class var {
 
 private:
-    expression& value;
+    std::string name;
+    expression* value;
 public:
-    explicit var (expression& val) : value (val){}
+    explicit var (std::string _name, expression* val) : name(_name), value (val){}
 
-    inline expression& getVal() const{
+    inline expression* getVal() const{
         return value;
     }
 };

@@ -32,7 +32,9 @@ private:
     size_t m_index = 0;
     TokenNode* rootNode = nullptr;
     std::vector<expression> exprs;
+    std::vector<TokenNode*> rootNodes;
     expression* currentExpr;
+    std::vector<var> varList;
 
     std::string outputfile;
 
@@ -57,17 +59,30 @@ public:
     inline explicit Parser(std::vector<Token> tokens, std::string output) : m_tokens(std::move(tokens)), outputfile(output){
         currentExpr = new expression(m_tokens);
         seperateExpr();
+        std::cout << exprs.size() << exprs.at(0).getTokens().size()<< exprs.at(1).getTokens().size() << std::endl;
+        std::cout.flush();
+        size_t tempExprsSize = exprs.size();
+        for(size_t i(0); i < tempExprsSize; ++i){
+            currentExpr = new expression(exprs.at(i));
+            std::cout << currentExpr->getTokens().size() << " here\n";
+            parseDeclaration();
+        }
         for(size_t i(0); i < exprs.size(); ++i){
             currentExpr = new expression(exprs[i]);
             parseFunctions();
             parsePar(currentExpr->tokenList);
-            rootNode = new TokenNode(*parse_expr(currentExpr->tokenList));
+            rootNodes.push_back(new TokenNode(*parse_expr(currentExpr->tokenList)));
         }
-            currentExpr = nullptr;
-            delete currentExpr;
+        currentExpr = nullptr;
+        delete currentExpr;
+
+
+        std::cout << rootNodes.at(1)->Right()->Right()->Left()->getSelf() << std::endl;
+
     };
 
     void seperateExpr (){
+        std::cout << "Seperating expression\n";
         m_index = 0;
         std::vector<Token> tokenBuf;
         while(peek().has_value()){
@@ -81,9 +96,11 @@ public:
     }
 
     [[nodiscard]] std::optional<TokenNode> parse_expr (std::span<Token> const tokens) const {
+        std::cout << "Parsing expression\n";
+        std::cout.flush();
         size_t i = 0;
         while (i < tokens.size()) { // here I m reading through peek but peek is looking at the current expression and not the subspan, need to replace all the peek by manual .at() checks
-            if (isoperator(peek(i).value().type)) {
+            if (isoperator(tokens[i].type)) {
                 std::cout << "just created a new node !\n";
                 TokenNode root(tokens[i]);
                 std::cout << "Containing operator : " << static_cast<int>(tokens[i].type) << std::endl;
@@ -119,6 +136,8 @@ public:
 
 
     void parsePar (std::vector<Token>& tokens){
+        std::cout << "Parsing parenthesis\n";
+        std::cout.flush();
         for (size_t i(0); i < tokens.size(); ++i) {
             if (tokens.at(i).type == TokenType::Lpar){
                 unsigned short int parCounter = 1;
@@ -141,6 +160,8 @@ public:
     }
 
     void parseFunctions (){
+        std::cout << "Parsing functions\n";
+        std::cout.flush();
         m_index = currentExpr->tokenList.size()-1;
         while(m_index!= 0){
             if(peek().has_value() && isFunc(peek().value().type)){
@@ -165,6 +186,23 @@ public:
                 m_index = startFunc;
             }
             --m_index;
+        }
+    }
+
+    void parseDeclaration(){
+        m_index = 0;
+        if (peek().has_value() && peek().value().type == TokenType::Let){
+            consume(); //consume the 'Let'
+            std::string name = expect(TokenType::variable).value_or();
+            expect(TokenType::equal);
+            std::vector<Token> val;
+            while(peek().has_value()){
+                val.push_back(consume());
+            }
+            expression* expr = new expression(val);
+            exprs.push_back(*expr);
+            var NewVar (name, expr);
+            varList.push_back(NewVar);
         }
     }
 
@@ -229,12 +267,12 @@ public:
     //     expect(TokenType::Rpar);
     // }
 
-    inline void expect(TokenType type) {
+    inline Token expect(TokenType type) {
         if(!peek().has_value() || peek().value().type != type) {
             std::cerr << "Error : not expecting : "  << static_cast<int>(m_tokens.at(m_index).type) << " (was expecting " << static_cast<int>(type) << ")" << std::endl;
             exit(EXIT_FAILURE);
         }
-        consume();
+        return consume();
     }
 
     void expect(std::vector<TokenType> types) {
