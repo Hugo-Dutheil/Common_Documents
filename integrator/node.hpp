@@ -15,8 +15,7 @@ protected:
     std::unique_ptr<Node> right;
 
 public:
-    explicit Node (std::unique_ptr<Node> _left = nullptr, std::unique_ptr<Node> _right = nullptr)
-    {
+    explicit Node (std::unique_ptr<Node> _left = nullptr, std::unique_ptr<Node> _right = nullptr) {
         left = std::move(_left);
         right= std::move(_right);
     }
@@ -43,10 +42,13 @@ private:
     Token data;
 public:
     explicit TokenNode (Token const& _data, std::unique_ptr<Node> _left = nullptr, std::unique_ptr<Node> _right = nullptr)
-    : data(_data), Node(_left, _right){}
+    : data(_data), Node(std::move(_left), std::move(_right)){}
+
+    [[nodiscard]] TokenNode(TokenNode&& _other) noexcept = default;
+
     inline Token Data(){return data;}
     inline void setData(Token const& _data){data = _data;}
-    inline TokenNode* getSelf() override {return this;}
+
     std::string display() const override {
         std::stringstream ss;
         ss << static_cast<int>(this->data.type);
@@ -58,11 +60,10 @@ class ExprNode : public Node {
 private:
     expression data;
 public:
-    explicit ExprNode (expression const& _data, Node* _left = nullptr, Node* _right = nullptr)
-    : data(_data), Node(_left, _right){}
+    explicit ExprNode (expression const& _data, std::unique_ptr<Node> _left = nullptr, std::unique_ptr<Node> _right = nullptr)
+    : data(_data), Node(std::move(_left), std::move(_right)){}
     inline expression Data(){return data;}
     inline void setData(expression const& _data){data = _data;}
-    inline ExprNode* getSelf() override {return this;}
     std::string display() const override {
         return "This contains an expression\n";
     }

@@ -1,6 +1,9 @@
 #pragma once
 
 #include"tokenization.hpp"
+#include <array>
+#include <iterator>
+#include <ostream>
 #include <span>
 #include <cmath>
 #include <cstddef>
@@ -30,9 +33,8 @@ class Parser {
 private:
     std::vector<Token> m_tokens;
     size_t m_index = 0;
-    TokenNode* rootNode = nullptr;
     std::vector<expression> exprs;
-    std::vector<TokenNode*> rootNodes;
+    std::vector<std::unique_ptr<TokenNode>> rootNodes;
     expression* currentExpr;
     std::vector<var> varList;
 
@@ -53,32 +55,62 @@ private:
         exit(EXIT_FAILURE);
     }
 
+    std::optional<std::unique_ptr<TokenNode>> createNodeFromOp (std::span<Token> tokens, std::vector<TokenType> const& operators) const{
+        size_t i = 0;
+        std::cout << "Tokens size = " << tokens.size() << std::endl;
+        while (i < tokens.size()) { // here I m reading through peek but peek is looking at the current expression and not the subspan, need to replace all the peek by manual .at() checks
+            //std::cout << "i = " << i << " and the span size is " << tokens.size() << " \n the evaluation yields : " << (i < tokens.size()) << std::endl;
+            for (auto const& op : operators){
+                if (tokens[i].type == op) {
+                    std::cout << "just created a new node !\n";
+                    auto root = std::make_unique<TokenNode>(tokens[i]);
+                    std::cout << "Containing operator : " << static_cast<int>(tokens[i].type) << std::endl;
+
+                    if (i == 0 || i == tokens.size() - 1) {
+                        std::cerr << "Error: operator all alone (just like you)\n";
+                        std::cerr.flush();
+                        exit(EXIT_FAILURE);
+                    } else {
+                        std::cout << "Simply parsing the subspans\n";
+                        std::cout.flush();
+                        root->setLeft(parse_expr(tokens.subspan(0,i)));
+                        root->setRight(parse_expr(tokens.subspan(i + 1)));
+                        return root;
+                    }
+                }
+            }
+        i++;
+        }
+        return {};
+
+    }
 
 public:
 
     inline explicit Parser(std::vector<Token> tokens, std::string output) : m_tokens(std::move(tokens)), outputfile(output){
+
         currentExpr = new expression(m_tokens);
-        seperateExpr();
+        seperateExpr();                                                                                              // seperates all the ';'
         std::cout << exprs.size() << exprs.at(0).getTokens().size()<< exprs.at(1).getTokens().size() << std::endl;
         std::cout.flush();
-        size_t tempExprsSize = exprs.size();
+        size_t tempExprsSize = exprs.size();                                                                         // the following function will add some expressions and we only want to itterate on the original ones
+        delete currentExpr;
         for(size_t i(0); i < tempExprsSize; ++i){
             currentExpr = new expression(exprs.at(i));
             std::cout << currentExpr->getTokens().size() << " here\n";
-            parseDeclaration();
+            parseDeclaration();                                                                                      // searches for 'Let [identifier] = [expr]'
+            delete currentExpr;
         }
-        for(size_t i(0); i < exprs.size(); ++i){
+        for(size_t i(tempExprsSize); i < exprs.size(); ++i){
+        //for(size_t i(0); i < 1; ++i){
+            std::cout << std::endl << std::endl << std::endl << "Parsing expression : " << i << std::endl << std::endl << std::endl;
             currentExpr = new expression(exprs[i]);
             parseFunctions();
             parsePar(currentExpr->tokenList);
-            rootNodes.push_back(new TokenNode(*parse_expr(currentExpr->tokenList)));
+            rootNodes.push_back(std::move(parse_expr(currentExpr->tokenList)));
+            delete currentExpr;
         }
         currentExpr = nullptr;
-        delete currentExpr;
-
-
-        std::cout << *rootNodes.at(1)->Right()->Right()->Left() << std::endl;
-
     };
 
     void seperateExpr (){
@@ -95,43 +127,21 @@ public:
         }
     }
 
-    [[nodiscard]] std::optional<TokenNode> parse_expr (std::span<Token> const tokens) const {
+    [[nodiscard]] std::unique_ptr<TokenNode> parse_expr (std::span<Token> const tokens) const {
         std::cout << "Parsing expression\n";
         std::cout.flush();
-        size_t i = 0;
-        while (i < tokens.size()) { // here I m reading through peek but peek is looking at the current expression and not the subspan, need to replace all the peek by manual .at() checks
-            if (isoperator(tokens[i].type)) {
-                std::cout << "just created a new node !\n";
-                TokenNode root(tokens[i]);
-                std::cout << "Containing operator : " << static_cast<int>(tokens[i].type) << std::endl;
-
-                if (i == 0 || i == tokens.size() - 1) {
-                    std::cerr << "Error: operator all alone (just like you)\n";
-                    std::cerr.flush();
-                    exit(EXIT_FAILURE);
-                } else if (i == 1) {
-                    std::cout << "Operator on the edge, filling out left child\n";
-                    std::cout.flush();
-                    root.setLeft(new TokenNode(tokens[0]));
-                    root.setRight(new TokenNode(*parse_expr(tokens.subspan(i + 1))));
-                    return root;
-                } else if (i == tokens.size() - 2) {
-                    std::cout << "Operator on the edge, filling out right child\n";
-                    std::cout.flush();
-                    root.setRight(new TokenNode(tokens[i + 1]));
-                    root.setLeft(new TokenNode(*parse_expr(tokens.subspan(0, i))));
-                    return root;
-                } else {
-                    std::cout << "Simply parsing the subspans\n";
-                    std::cout.flush();
-                    root.setLeft(new TokenNode(*parse_expr(tokens.subspan(0, i))));
-                    root.setRight(new TokenNode(*parse_expr(tokens.subspan(i + 1))));
-                    return root;
-                }
-            }
-            i++;
-        }
-        return {};
+        if (tokens.size() > 1){
+            std::cout << "Searching for + and - ...\n" ;
+            auto root1 = createNodeFromOp(tokens, {TokenType::add, TokenType::sub});
+            if(root1.has_value()){return std::move(*root1);}
+            std::cout << "Searching for * and / ...\n" ;
+            auto root2 = createNodeFromOp(tokens, {TokenType::mult, TokenType::div});
+            if(root2.has_value()){return std::move(*root2);}
+            std::cout << "Searching for ! ...\n" ;
+            auto root3 = createNodeFromOp(tokens, {TokenType::fact});
+            if(root3.has_value()){return std::move(*root3);}
+        } else {std::cout << "Tokens is size 1, filling in the node\n"; }
+        return std::make_unique<TokenNode>(tokens[0]); //place Holder
     }
 
 

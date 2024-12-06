@@ -5,6 +5,7 @@
 #include <cstddef>
 #include <cstdlib>
 #include <iostream>
+#include <memory>
 #include <optional>
 #include <string>
 #include <vector>
@@ -22,6 +23,9 @@ private:
     expression* value;
 public:
     explicit var (std::string _name, expression* val) : name(_name), value (val){}
+    ~var(){
+        value = nullptr;
+    }
 
     inline expression* getVal() const{
         return value;
@@ -69,6 +73,7 @@ struct expression {
 
     std::vector<Token> tokenList;
     std::vector<var> LocalVarList ();
+    //std::unique_ptr<TokenNode> root;
 
     explicit expression(std::vector<Token> const& tokens) : tokenList(tokens){}
 

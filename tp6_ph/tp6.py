@@ -129,7 +129,7 @@ rep4_1 = data4_1['response']
 inclinaison4_1 = 0.1*np.arange(0, len(rep4_1))
 
 fig4, rep4 = plt.subplots(constrained_layout=True)
-rep4.plot(inclinaison4_1, rep4_1, c='b')
+rep4.plot(inclinaison4_1, rep4_1, c='b',label=f'30 [kV], 0.05 [mA]')
 
 #pour les derniers
 
@@ -141,11 +141,12 @@ rep4_2 = data4_2['response']
 
 inclinaison4_2 = 0.1*np.arange(0, len(rep4_2)) + inclinaison4_1[-1]
 
-rep4.plot(inclinaison4_2, rep4_2, c='r')
+rep4.plot(inclinaison4_2, rep4_2, c='r', label=f'35 [kV], 1 [mA]')
 
 rep4.set_xlabel(f'Angle [°]')
 rep4.set_ylabel(f'response [1/s]')
 rep4.grid(True)
+rep4.legend()
 
 #----------PARTIE 5 (DIFFRACTION CRISTALLINE AVEC LiF)-------------
 
