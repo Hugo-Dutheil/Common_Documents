@@ -1,10 +1,10 @@
 #include <cstdlib>
-#include<string>
-#include<iostream>
-#include<sstream>
+#include <string>
+#include <iostream>
+#include <sstream>
 #include <vector>
 #include "parser.hpp"
-#include"tokenization.hpp"
+#include "tokenization.hpp"
 
 
 int main(int argc, char* argv[]){

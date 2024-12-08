@@ -30,6 +30,7 @@ public:
     inline expression* getVal() const{
         return value;
     }
+    inline std::string getName() const {return name;}
 };
 
 struct hyperGeo {

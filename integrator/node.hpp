@@ -4,9 +4,9 @@
 #include "tokenization.hpp"
 #include <memory>
 #include <ostream>
-#include <random>
 #include <string>
 #include <sstream>
+#include <utility>
 
 class Node {
 
@@ -19,7 +19,7 @@ public:
         left = std::move(_left);
         right= std::move(_right);
     }
-
+    Node(Node&&) noexcept = default;
     ~Node () = default;
 
     inline void setLeft(std::unique_ptr<Node> _left){left = std::move(_left);}
@@ -32,10 +32,7 @@ public:
     friend std::ostream& operator<<(std::ostream& output, Node const& obj);
 };
 
-std::ostream& operator<<(std::ostream& output, Node const& obj){
-    output << obj.display();
-    return output;
-}
+std::ostream& operator<<(std::ostream& output, Node const& obj);
 
 class TokenNode : public Node {
 private:
@@ -67,4 +64,21 @@ public:
     std::string display() const override {
         return "This contains an expression\n";
     }
+};
+
+// class varNode : public Node {
+
+// private:
+//     var Var;
+// public:
+//     varNode(var const& _Var, std::unique_ptr<Node> _left = nullptr, std::unique_ptr<Node> _right = nullptr) :
+//     Var(_Var), Node(std::move(_left), std::move(_right)){}
+// };
+
+class funcNode :public Node {
+private:
+    TokenType identifier;
+public:
+    funcNode(TokenType const& type, std::unique_ptr<Node> _left = nullptr, std::unique_ptr<Node> _right = nullptr)
+    : identifier(type), Node(std::move(_left), std::move(_right)) {}
 };

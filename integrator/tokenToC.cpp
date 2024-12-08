@@ -1,8 +1,11 @@
+#include "node.hpp"
 #include "tokenization.hpp"
 #include "TokensToFunc.hpp"
 #include <cstdlib>
 #include <iostream>
+#include <memory>
 #include <optional>
+#include <fstream>
 #include <string>
 
 std::string tokenToC (Token token, std::optional<var> variable){
@@ -41,4 +44,16 @@ std::string tokenToC (Token token, std::optional<var> variable){
     }
     std::cerr << "Error : could not convert token to C++\n";
     exit(EXIT_FAILURE);
+}
+
+std::string nodesToC(TokenNode* const root){
+return "";
+}
+
+
+void declareVar (std::string const& inputFile, std::string const& identifier, std::unique_ptr<TokenNode> const root){
+//   std::ofstream input;
+//    input.open(inputFile);
+//    input << "double " << identifier << " = ";
+//    input << nodesToC(root.get()) << ";\n";
 }

@@ -14,13 +14,13 @@ binaries=main
 
 all: clean $(binaries)
 
-customMath.o: customMath.cpp customMath.hpp
+customMath.o: customMath.cpp customMath.hpp constants.hpp
 
-tokenToC.o: tokenToC.cpp tokenToC.hpp
+tokenToC.o: tokenToC.cpp tokenToC.hpp node.hpp tokenization.hpp TokensToFunc.hpp
 
-main.o: main.cc tokenization.hpp parser.hpp TokensToFunc.hpp
+main.o: main.cc tokenization.hpp parser.hpp
 
-main: main.o
+main: main.o tokenToC.o customMath.o
 
 .PHONY: clean
 clean:

@@ -14,7 +14,6 @@
 
 //                      0   1       2     3     4      5    6   7       8         9     10      11     12   13     14  15   16   17    18     19     20     21
 enum class TokenType {func, expr, Deriv, col, comma, semi, Let, exp, float_lit, Lpar, Rpar, variable, log, mult, add, sub, div, pow, equal, Lspar, Rspar, fact};
-std::vector<std::pair<std::string, bool>> variableList;
 
 struct Token {
     TokenType type;
@@ -35,6 +34,7 @@ private:
     std::string m_src;
     size_t m_index = 0;
     bool isAVariable=false;
+    std::vector<std::pair<std::string, bool>> variableList;
 
     [[nodiscard]] inline std::optional<char> peek(size_t ahead = 1) const {
         if (m_index + ahead > m_src.length()) return{};
