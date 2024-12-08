@@ -15,17 +15,25 @@
 #include <optional>
 #include <sstream>
 #include <stack>
+#include <string>
 #include <utility>
 #include <vector>
 #include "TokensToFunc.hpp"
 #include "tokenToC.hpp"
 #include "node.hpp"
 
-struct NodeExpr {
-    Token int_lit;
+
+class FinalExpr {
+    expression* expr;
+    std::unique_ptr<TokenNode> root;
 };
-struct NodeFunction {
-    NodeExpr expr;
+
+class FinalVar :public FinalExpr {
+    std::string identifier;
+};
+
+class FinalFunc : public FinalExpr {
+    TokenType identifier;
 };
 
 class Parser {
@@ -37,6 +45,7 @@ private:
     std::vector<std::unique_ptr<TokenNode>> rootNodes;
     expression* currentExpr;
     std::vector<var> varList;
+    std::vector<FinalExpr*> finalExpr;
 
     std::string outputfile;
 
@@ -87,7 +96,7 @@ private:
 
 public:
 
-    inline explicit Parser(std::vector<Token> tokens, std::string output) : m_tokens(std::move(tokens)), outputfile(output){
+    explicit Parser(std::vector<Token> tokens, std::string output) : m_tokens(std::move(tokens)), outputfile(output){
 
         currentExpr = new expression(m_tokens);
         seperateExpr();                                                                                              // seperates all the ';'
@@ -107,7 +116,7 @@ public:
             currentExpr = new expression(exprs[i]);
             parseFunctions();
             parsePar(currentExpr->tokenList);
-            rootNodes.push_back(std::move(parse_expr(currentExpr->tokenList)));
+            finalExpr.push_back(FinalExpr{.expr = std::move(currentExpr), .root =std::move(parse_expr(currentExpr->tokenList))});
             delete currentExpr;
         }
         currentExpr = nullptr;
