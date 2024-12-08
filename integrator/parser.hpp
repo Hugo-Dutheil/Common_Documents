@@ -2,6 +2,7 @@
 
 #include"tokenization.hpp"
 #include <algorithm>
+#include <fstream>
 #include <ostream>
 #include <span>
 #include <cmath>
@@ -37,8 +38,7 @@ private:
     expression* currentExpr;
     std::vector<var> varList;
     std::vector<FinalExpr*> finalExpr;
-
-    std::string outputfile;
+    std::ofstream outputfile;
 
     [[nodiscard]] inline std::optional<Token> peek(size_t ahead = 0) const {
         if(m_index+ahead >= currentExpr->tokenList.size()){return{};}
@@ -85,12 +85,6 @@ private:
 
     }
 
-    void declareVarsInCfile(){
-        for(var const& variable : varList){
-
-        }
-    }
-
     void writeInCfile(){
         //applying on the currentExpression
         //get each node of the parse tree of the expression from left to right bottom to top
@@ -107,14 +101,18 @@ private:
         return root;
     }
 
+    void initializeOutputFile(std::string const& name){
+        outputfile = std::ofstream(name);
+        outputfile.precision(15);
+        outputfile << "#include \"customMath.hpp\"\n#include<cmath>\n\n"<< std::endl;
+    }
+
 public:
 
     explicit Parser(std::vector<Token> tokens, std::string output) : m_tokens(std::move(tokens)), outputfile(output){
-
+        initializeOutputFile(output);
         currentExpr = new expression(m_tokens);
         seperateExpr();                                                                                              // seperates all the ';'
-        std::cout << exprs.size() << exprs.at(0).getTokens().size()<< exprs.at(1).getTokens().size() << std::endl;
-        std::cout.flush();
         size_t tempExprsSize = exprs.size();                                                                         // the following function will add some expressions and we only want to itterate on the original ones
         delete currentExpr;
         for(size_t i(0); i < tempExprsSize; ++i){
@@ -156,6 +154,7 @@ public:
             tokenBuf.clear();
             consume(); //consume the ;
         }
+        std::cout << "Finished spereating expression\n";
     }
 
     [[nodiscard]] std::unique_ptr<TokenNode> parse_expr (std::span<Token> const tokens) const {

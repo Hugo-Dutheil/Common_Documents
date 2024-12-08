@@ -61,6 +61,7 @@ public:
     : data(_data), Node(std::move(_left), std::move(_right)){}
     inline expression Data(){return data;}
     inline void setData(expression const& _data){data = _data;}
+
     std::string display() const override {
         return "This contains an expression\n";
     }

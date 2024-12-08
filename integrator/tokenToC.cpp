@@ -8,15 +8,13 @@
 #include <fstream>
 #include <string>
 
-std::string tokenToC (Token token, std::optional<var> variable){
+std::string tokenToC (Token token){
 
     switch (token.type) {
-        case TokenType::exp :{
 
-            break;
+        case TokenType::func : {
+
         }
-        case TokenType::log : return "CM::log"; break;
-
         case TokenType::float_lit : return token.value_or(); break;
 
         case TokenType::Lpar : return "("; break;
@@ -36,7 +34,6 @@ std::string tokenToC (Token token, std::optional<var> variable){
 
         case TokenType::Let : return "double "; break;
         case TokenType::comma : return ","; break;
-        case TokenType::semi : return ";\n"; break;
         case TokenType::equal : return " = "; break;
 
         default: std::cerr << "Error : could not write provided token\n";
@@ -46,14 +43,33 @@ std::string tokenToC (Token token, std::optional<var> variable){
     exit(EXIT_FAILURE);
 }
 
-std::string nodesToC(TokenNode* const root){
-return "";
+std::string nodeToC (TokenNode* const node){
+    return "Da big switch case over here";
+}
+
+std::string nodesToC(Node* const root){
+    std::string str("");
+    if(auto tokenNode = dynamic_cast<TokenNode*>(root)){
+
+        if(root->Left() == nullptr && root->Right() == nullptr){
+            return tokenToC(tokenNode->Data());
+        }
+        if(root->Left() != nullptr){
+            str += nodesToC(root->Left());
+        }
+        str += tokenToC(tokenNode->Data());
+        if(root->Right() != nullptr){
+            str += nodesToC(root->Right());
+        }
+        return str;
+    } else {
+        std::cerr << "Error : could not cast Node* to TokenNode*\n";
+        exit(EXIT_FAILURE);
+    }
 }
 
 
-void declareVar (std::string const& inputFile, std::string const& identifier, std::unique_ptr<TokenNode> const root){
-//   std::ofstream input;
-//    input.open(inputFile);
-//    input << "double " << identifier << " = ";
-//    input << nodesToC(root.get()) << ";\n";
+void declareVar (std::ofstream& input, std::string const& identifier, std::unique_ptr<TokenNode> const root){
+   input << "double " << identifier << " = ";
+   input << nodesToC(root.get()) << ";\n";
 }
