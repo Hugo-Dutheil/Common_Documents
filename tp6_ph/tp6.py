@@ -109,7 +109,7 @@ GrapheRep3.grid(True)
 pallier = [np.mean(rep3[22:63]), np.mean(rep3[119:159]), np.mean(rep3[218:260]), np.mean(rep3[316:360]), np.mean(rep3[415:454]), np.mean(rep3[513:556]), np.mean(rep3[614:652])]
 
 coeffPallier = np.polyfit(np.arange(0,7), -np.log(pallier/pallier[0]), 1)
-
+print("Les coefficients pour l'alu sont de : ", coeffPallier)
 fig3, evoRep3 = plt.subplots(constrained_layout=True)
 evoRep3.scatter(np.arange(0, 7), -np.log(pallier/pallier[0]), marker = 'x')
 evoRep3.plot(np.arange(0,7), coeffPallier[0]*np.arange(0,7)+coeffPallier[1])
@@ -143,6 +143,12 @@ inclinaison4_2 = 0.1*np.arange(0, len(rep4_2)) + inclinaison4_1[-1]
 
 rep4.plot(inclinaison4_2, rep4_2, c='r', label=f'35 [kV], 1 [mA]')
 
+#Les palliers :
+pallier4_1 = np.array([np.mean(rep4_1[23:62]), np.mean(rep4_1[120:158]), np.mean(rep4_1[220:254])])
+pallier4_2 = np.array([np.mean(rep4_2[28:69]), np.mean(rep4_2[121:166]), np.mean(rep4_2[219:265]), np.mean(rep4_2[313:364])])
+print(pallier4_1, pallier4_2)
+print(-2.*np.log(pallier4_1/pallier4_1[0]), -2.*np.log(pallier4_2/4780.))
+
 rep4.set_xlabel(f'Angle [°]')
 rep4.set_ylabel(f'response [1/s]')
 rep4.grid(True)
@@ -162,7 +168,7 @@ inclinaison5 = 0.1*np.arange(0,len(rep5_))
 fig5, rep5 = plt.subplots(constrained_layout=True)
 rep5.plot(inclinaison5, rep5_)
 rep5.set_xlabel(f'Angle [°]')
-rep5.set_ylabel(f'repsonse [1/s]')
+rep5.set_ylabel(f'response [1/s]')
 rep5.grid(True)
 
 #---------PARTIE 6 [OPTIONNEL](FILTRE EN Cu + DIFFUSEUR Al)-----------
@@ -173,6 +179,5 @@ I6 = 0.001 #(1 mA)
 
 R1 = 3.776 #[1/s]  Filtre sur émetteur
 R2 = 3.096 #[1/s]   Filtre sur capteur
-
 
 plt.show()

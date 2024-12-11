@@ -36,7 +36,7 @@ std::string tokenToC (Token token){
         case TokenType::comma : return ","; break;
         case TokenType::equal : return " = "; break;
 
-        default: std::cerr << "Error : could not write provided token\n";
+        default: return "hehe";//std::cerr << "Error : could not write provided token\n";
 
     }
     std::cerr << "Error : could not convert token to C++\n";

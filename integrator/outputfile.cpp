@@ -2,4 +2,5 @@
 #include<cmath>
 
 
-double x = 36;
+double x = 1;
+double y = hehe*hehe+1;
