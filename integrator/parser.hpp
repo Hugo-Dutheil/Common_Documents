@@ -39,6 +39,7 @@ private:
     std::vector<var> varList;
     std::vector<FinalExpr*> finalExpr;
     std::ofstream outputfile;
+    static bool firstParserDeclared;
 
     [[nodiscard]] inline std::optional<Token> peek(size_t ahead = 0) const {
         if(m_index+ahead >= currentExpr->tokenList.size()){return{};}
@@ -111,7 +112,7 @@ public:
 
     explicit Parser(std::vector<Token> tokens, std::string output) : m_tokens(std::move(tokens)), outputfile(output){
         if(!m_tokens.empty()){
-            initializeOutputFile(output);
+            if(!firstParserDeclared) initializeOutputFile(output); firstParserDeclared = 1;
             currentExpr = new expression(m_tokens);
             seperateExpr();                                                                                              // seperates all the ';'
             size_t tempExprsSize = exprs.size();                                                                         // the following function will add some expressions and we only want to itterate on the original ones
@@ -221,25 +222,23 @@ public:
                 expect(TokenType::Lspar);
                 std::vector<Token> expr;
                 unsigned short int parCounter = 1;
-                while(peek().has_value() && parCounter >= 0){
+                while(peek().has_value() && parCounter > 0) {
                     if (peek().value().type == TokenType::Lspar) {
                         parCounter += 1;
                         consume();
-                    } else if (peek().value().type == TokenType::Rspar) parCounter -=1;
+                    } else if (peek().value().type == TokenType::Rspar) {parCounter -=1; consume();}
                     if (parCounter != 0) {
                         expr.push_back(consume());
                     }
                     std::cout << "still in the inner loop\n";
                 }
-                expect(TokenType::Rspar);
                 currentExpr->tokenList.erase(currentExpr->tokenList.begin()+startFunc, currentExpr->tokenList.begin()+m_index);
                 currentExpr->tokenList.insert( currentExpr->tokenList.begin()+startFunc, Token({.type = type, .expr = new std::vector<Token>(expr)}));
                 m_index = startFunc;
                 std::cout << "Giving back value : " << m_index << std::endl;
             }
-            m_index--;
             std::cout << "Still in the loop : " << m_index << std::endl;
-        } while(m_index >= 0);
+        } while(m_index == 0 ? m_index= 0 : m_index--);
     }
 
     void parseDeclaration(){
@@ -284,5 +283,7 @@ public:
     inline bool isFunc(TokenType const& token) const{
         return  token==TokenType::log || token==TokenType::exp;
     }
+
+    inline void setFirstParser(bool const& isDeclared){firstParserDeclared = isDeclared;}
 
 };

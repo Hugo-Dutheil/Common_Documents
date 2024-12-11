@@ -8,7 +8,6 @@
 #include "constants.hpp"
 
 
-
 int main(int argc, char* argv[]){
 
     std::string contents;
