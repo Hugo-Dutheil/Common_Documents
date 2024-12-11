@@ -209,33 +209,37 @@ public:
     }
 
     void parseFunctions (){
-        std::cout << "Parsing functions\n";
+        std::cout << "Parsing functions " << currentExpr->tokenList.size() << std::endl;
         std::cout.flush();
         m_index = currentExpr->tokenList.size()-1;
+        std::cout << m_index << std::endl;
         do{
             if(peek().has_value() && isFunc(peek().value().type)){
                 size_t startFunc = m_index;
+                std::cout << "Start of function at : " << startFunc <<std::endl;
                 TokenType type = consume().type; // consuming the function token
                 expect(TokenType::Lspar);
                 std::vector<Token> expr;
                 unsigned short int parCounter = 1;
-                while(peek().has_value()){
+                while(peek().has_value() && parCounter >= 0){
                     if (peek().value().type == TokenType::Lspar) {
                         parCounter += 1;
                         consume();
                     } else if (peek().value().type == TokenType::Rspar) parCounter -=1;
-                    if (parCounter == 0) break;
-                    else{
+                    if (parCounter != 0) {
                         expr.push_back(consume());
                     }
+                    std::cout << "still in the inner loop\n";
                 }
                 expect(TokenType::Rspar);
                 currentExpr->tokenList.erase(currentExpr->tokenList.begin()+startFunc, currentExpr->tokenList.begin()+m_index);
                 currentExpr->tokenList.insert( currentExpr->tokenList.begin()+startFunc, Token({.type = type, .expr = new std::vector<Token>(expr)}));
                 m_index = startFunc;
+                std::cout << "Giving back value : " << m_index << std::endl;
             }
-            --m_index;
-        } while(m_index!= 0);
+            m_index--;
+            std::cout << "Still in the loop : " << m_index << std::endl;
+        } while(m_index >= 0);
     }
 
     void parseDeclaration(){

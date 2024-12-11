@@ -37,7 +37,7 @@ ImpA.plot(rangeA, Imp[3,:], marker='1', c='k', label=f'35 [kV]')
 ImpA.set_xlabel(f'I [mA]')
 ImpA.set_ylabel(f'response [1/s]')
 ImpA.grid(True)
-ImpA.legend()
+ImpA.legend(loc='upper left',fontsize=15)
 
 
 #PARTIE 1.B (A TENSION FIXE)
