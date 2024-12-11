@@ -16,9 +16,9 @@ all: clean $(binaries)
 
 customMath.o: customMath.cpp customMath.hpp constants.hpp
 
-tokenToC.o: tokenToC.cpp tokenToC.hpp node.hpp tokenization.hpp TokensToFunc.hpp
+tokenToC.o: tokenToC.cpp tokenToC.hpp node.hpp tokenization.hpp TokensToFunc.hpp constants.hpp parser.hpp
 
-main.o: main.cc tokenization.hpp parser.hpp
+main.o: main.cc tokenization.hpp parser.hpp constants.hpp
 
 main: main.o tokenToC.o customMath.o
 

@@ -7,6 +7,6 @@
 #include "tokenization.hpp"
 #include "TokensToFunc.hpp"
 
-std::string tokenToC(Token token, std::optional<var> variable);
-std::string nodesToC(TokenNode* root);
+std::string tokenToC(Token const& token);
+std::string nodesToC(Node* root);
 void declareVar(std::ofstream& inputFile, std::string const& identifier, std::unique_ptr<TokenNode> root);

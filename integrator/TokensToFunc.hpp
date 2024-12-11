@@ -82,7 +82,6 @@ struct expression {
         if(where >= tokenList.size()) return{};
         return tokenList.at(where);
     }
-    inline std::vector<Token> getTokens() const {return tokenList;}
 
     inline void addToken(Token const& token){
         tokenList.push_back(token);

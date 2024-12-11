@@ -1,42 +1,54 @@
+#include "tokenToC.hpp"
 #include "node.hpp"
+#include "parser.hpp"
 #include "tokenization.hpp"
 #include "TokensToFunc.hpp"
+#include "constants.hpp"
 #include <cstdlib>
 #include <iostream>
 #include <memory>
 #include <optional>
 #include <fstream>
 #include <string>
+#include <utility>
+#include <vector>
+#include <span>
 
-std::string tokenToC (Token token){
+std::string tokenToC (Token const& token){
 
     switch (token.type) {
 
-        case TokenType::func : {
-
+        case TokenType::exp : {
+            Parser parser ({}, std::string(OUTPUT_FILE) + std::string(CFILE_SUFFIX));
+            return "CM::exp(" + nodesToC((parser.parse_expr(std::span<Token>(token.getExpr_or().data(), token.getExpr_or().size()))).get()) + ")";
         }
-        case TokenType::float_lit : return token.value_or(); break;
 
-        case TokenType::Lpar : return "("; break;
-        case TokenType::Lspar: return "["; break;
-        case TokenType::Rpar : return ")"; break;
-        case TokenType::Rspar : return "]"; break;
+        case TokenType::expr : {
+            Parser parser ({}, std::string(OUTPUT_FILE) + std::string(CFILE_SUFFIX));
+            return "(" + nodesToC((parser.parse_expr(std::span<Token>(token.getExpr_or().data(), token.getExpr_or().size()))).get()) + ")";
+        }
+        case TokenType::float_lit : return token.value_or();
 
-        case TokenType::add : return "+";break;
-        case TokenType::sub : return "-"; break;
-        case TokenType::mult : return "*"; break;
-        case TokenType::div : return "/"; break;
-        case TokenType::pow : return "^"; break;
+        case TokenType::Lpar : return "(";
+        case TokenType::Lspar: return "[";
+        case TokenType::Rpar : return ")";
+        case TokenType::Rspar : return "]";
 
-        case TokenType::fact : return "!"; break;
+        case TokenType::add : return "+";
+        case TokenType::sub : return "-";
+        case TokenType::mult : return "*";
+        case TokenType::div : return "/";
+        case TokenType::pow : return "^";
 
-        case TokenType::variable : return token.value_or(); break;
+        case TokenType::fact : return "!";
 
-        case TokenType::Let : return "double "; break;
-        case TokenType::comma : return ","; break;
-        case TokenType::equal : return " = "; break;
+        case TokenType::variable : return token.value_or();
 
-        default: return "hehe";//std::cerr << "Error : could not write provided token\n";
+        case TokenType::Let : return "double ";
+        case TokenType::comma : return ",";
+        case TokenType::equal : return " = ";
+
+        default: std::cerr << "Error : could not write provided token\n";
 
     }
     std::cerr << "Error : could not convert token to C++\n";
@@ -49,24 +61,16 @@ std::string nodeToC (TokenNode* const node){
 
 std::string nodesToC(Node* const root){
     std::string str("");
-    if(auto tokenNode = dynamic_cast<TokenNode*>(root)){
-
-        if(root->Left() == nullptr && root->Right() == nullptr){
-            return tokenToC(tokenNode->Data());
-        }
-        if(root->Left() != nullptr){
-            str += nodesToC(root->Left());
-        }
-        str += tokenToC(tokenNode->Data());
-        if(root->Right() != nullptr){
-            str += nodesToC(root->Right());
-        }
-        return str;
-    } else {
-        std::cerr << "Error : could not cast Node* to TokenNode*\n";
-        exit(EXIT_FAILURE);
+    if(root->Left() != nullptr){
+        str += nodesToC(root->Left());
     }
+    str += tokenToC(root->Data());
+    if(root->Right() != nullptr){
+        str += nodesToC(root->Right());
+    }
+    return str;
 }
+
 
 
 void declareVar (std::ofstream& input, std::string const& identifier, std::unique_ptr<TokenNode> const root){

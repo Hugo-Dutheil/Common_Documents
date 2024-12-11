@@ -5,6 +5,8 @@
 #include <vector>
 #include "parser.hpp"
 #include "tokenization.hpp"
+#include "constants.hpp"
+
 
 
 int main(int argc, char* argv[]){
@@ -17,6 +19,6 @@ int main(int argc, char* argv[]){
     std::cout << contents << std::endl;
     Tokenizer lexer(contents);
     std::vector<Token> tokens = lexer.tokenize();
-    Parser parser (tokens, "outputfile.cpp");
+    Parser parser (tokens, std::string(OUTPUT_FILE) + std::string(CFILE_SUFFIX));
     return EXIT_SUCCESS;
 }

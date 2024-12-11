@@ -19,11 +19,18 @@ struct Token {
     TokenType type;
     std::optional<std::string> value;
     std::optional<std::vector<Token>*> expr;
-    std::string value_or(){
+    std::string value_or() const {
         if (value.has_value()) {
             return *value;
         }
         std::cerr << "Error : Trying to retreive non-existant value\n";
+        exit(EXIT_FAILURE);
+    }
+    std::vector<Token> getExpr_or() const {
+        if(expr.has_value()){
+            return *(*expr);
+        }
+        std::cerr << "Error : Trying to retrieve non-existant expression\n";
         exit(EXIT_FAILURE);
     }
 };

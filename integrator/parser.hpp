@@ -55,7 +55,7 @@ private:
         exit(EXIT_FAILURE);
     }
 
-    std::optional<std::unique_ptr<TokenNode>> createNodeFromOp (std::span<Token> tokens, std::vector<TokenType> const& operators) const{
+    std::optional<std::unique_ptr<TokenNode>> createNodeFromOp (std::span<Token> const tokens, std::vector<TokenType> const& operators) const{
         size_t i = 0;
         std::cout << "Tokens size = " << tokens.size() << std::endl;
         while (i < tokens.size()) { // here I m reading through peek but peek is looking at the current expression and not the subspan, need to replace all the peek by manual .at() checks
@@ -110,29 +110,33 @@ private:
 public:
 
     explicit Parser(std::vector<Token> tokens, std::string output) : m_tokens(std::move(tokens)), outputfile(output){
-        initializeOutputFile(output);
-        currentExpr = new expression(m_tokens);
-        seperateExpr();                                                                                              // seperates all the ';'
-        size_t tempExprsSize = exprs.size();                                                                         // the following function will add some expressions and we only want to itterate on the original ones
-        delete currentExpr;
-        for(size_t i(0); i < tempExprsSize; ++i){
-            currentExpr = new expression(exprs.at(i));
-            std::cout << currentExpr->getTokens().size() << " here\n";
-            parseDeclaration();                                                                                      // searches for 'Let [identifier] = [expr]'
-        }
-        for(size_t i(tempExprsSize); i < exprs.size(); ++i){
-        //for(size_t i(0); i < 1; ++i){
-            std::cout << std::endl << std::endl << std::endl << "Parsing expression : " << i << std::endl << std::endl << std::endl;
-            currentExpr = new expression(exprs[i]);
-            parseFunctions();
-            parsePar(currentExpr->tokenList);
-            finalExpr.push_back(new FinalExpr(std::move(parse_expr(currentExpr->tokenList))));
+        if(!m_tokens.empty()){
+            initializeOutputFile(output);
+            currentExpr = new expression(m_tokens);
+            seperateExpr();                                                                                              // seperates all the ';'
+            size_t tempExprsSize = exprs.size();                                                                         // the following function will add some expressions and we only want to itterate on the original ones
             delete currentExpr;
-        }
-        currentExpr = nullptr;
+            for(size_t i(0); i < tempExprsSize; ++i){
+                currentExpr = new expression(exprs.at(i));
+                std::cout << currentExpr->tokenList.size() << " here\n";
+                parseDeclaration();                                                                                      // searches for 'Let [identifier] = [expr]'
+            }
+            for(size_t i(tempExprsSize); i < exprs.size(); ++i){
+            //for(size_t i(0); i < 1; ++i){
+                std::cout << std::endl << std::endl << std::endl << "Parsing expression : " << i << std::endl << std::endl << std::endl;
+                currentExpr = new expression(exprs[i]);
+                parseFunctions();
+                parsePar(currentExpr->tokenList);
+                finalExpr.push_back(new FinalExpr(std::move(parse_expr(currentExpr->tokenList))));
+                delete currentExpr;
+            }
+            currentExpr = nullptr;
 
-        writeInCfile();
-    };
+            writeInCfile();
+        } else {
+            std::cout << "Created an empty parser\n";
+        }
+    }
 
     ~Parser(){
         for(size_t i(0); i < finalExpr.size(); i++){
@@ -161,15 +165,19 @@ public:
         std::cout << "Parsing expression\n";
         std::cout.flush();
         if (tokens.size() > 1){
+
             std::cout << "Searching for + and - ...\n" ;
             auto root1 = createNodeFromOp(tokens, {TokenType::add, TokenType::sub});
             if(root1.has_value()){return std::move(*root1);}
+
             std::cout << "Searching for * and / ...\n" ;
             auto root2 = createNodeFromOp(tokens, {TokenType::mult, TokenType::div});
             if(root2.has_value()){return std::move(*root2);}
+
             std::cout << "Searching for ! ...\n" ;
             auto root3 = createNodeFromOp(tokens, {TokenType::fact});
             if(root3.has_value()){return std::move(*root3);}
+
         } else {std::cout << "Tokens is size 1, filling in the node\n"; }
         return std::make_unique<TokenNode>(tokens[0]); //place Holder
     }
@@ -182,17 +190,18 @@ public:
             if (tokens.at(i).type == TokenType::Lpar){
                 unsigned short int parCounter = 1;
                 size_t j  = i+1;
+                std::vector<Token> subBuff = {};
                 while(j < tokens.size()){
                     std::cout << "I was called\n";
                     if(tokens.at(j).type == TokenType::Lpar){parCounter +=1;}
                     else if(tokens.at(j).type == TokenType::Rpar){parCounter -=1;}
                     if(parCounter == 0){break;}
+                    else{subBuff.push_back(tokens.at(j));}
                     ++j;
                 }
                 std::cout << "J = " << j << " " << i << " and the size of tokens = " << tokens.size() << std::endl;
-                std::vector<Token> subBuff(tokens.begin()+i +1, tokens.begin()+j -1);
                 std::cout << "Left token = " << static_cast<int>(tokens.at(i).type) << "\n Right one = " << static_cast<int>(tokens.at(j).type) << std::endl;
-                tokens.erase(tokens.begin()+ i, tokens.begin()+j+1);
+                tokens.erase(tokens.begin()+ i, tokens.begin()+j + 1);
                 tokens.insert(tokens.begin()+i, Token({.type = TokenType::expr, .expr = new std::vector<Token>(subBuff)}));
                 parsePar(subBuff);
             }
@@ -203,7 +212,7 @@ public:
         std::cout << "Parsing functions\n";
         std::cout.flush();
         m_index = currentExpr->tokenList.size()-1;
-        while(m_index!= 0){
+        do{
             if(peek().has_value() && isFunc(peek().value().type)){
                 size_t startFunc = m_index;
                 TokenType type = consume().type; // consuming the function token
@@ -226,7 +235,7 @@ public:
                 m_index = startFunc;
             }
             --m_index;
-        }
+        } while(m_index!= 0);
     }
 
     void parseDeclaration(){
