@@ -103,7 +103,7 @@ private:
     }
 
     void initializeOutputFile(std::string const& name){
-        outputfile = std::ofstream(name);
+        outputfile = std::ofstream(name, std::ios::app);
         outputfile.precision(15);
         outputfile << "#include \"customMath.hpp\"\n#include<cmath>\n\n"<< std::endl;
     }
