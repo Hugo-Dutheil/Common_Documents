@@ -19,12 +19,12 @@ std::string tokenToC (Token const& token){
     switch (token.type) {
 
         case TokenType::exp : {
-            Parser parser ({}, std::string(OUTPUT_FILE) + std::string(CFILE_SUFFIX));
+            Parser parser ({});
             return "CM::exp(" + nodesToC((parser.parse_expr(std::span<Token>(token.getExpr_or().data(), token.getExpr_or().size()))).get()) + ")";
         }
 
         case TokenType::expr : {
-            Parser parser ({}, std::string(OUTPUT_FILE) + std::string(CFILE_SUFFIX));
+            Parser parser ({});
             return "(" + nodesToC((parser.parse_expr(std::span<Token>(token.getExpr_or().data(), token.getExpr_or().size()))).get()) + ")";
         }
         case TokenType::float_lit : return token.value_or();
@@ -73,8 +73,6 @@ std::string nodesToC(Node* const root){
 
 
 
-void declareVar (std::ofstream& input, std::string const& identifier, std::unique_ptr<TokenNode> const root){
-   input.open(std::string(OUTPUT_FILE) + std::string(CFILE_SUFFIX), std::ios::app);
-   input << "double " << identifier << " = ";
-   input << nodesToC(root.get()) << ";\n";
+std::string declareVar (std::string const& identifier, std::unique_ptr<TokenNode> const root){
+   return "double " + identifier + " = " + nodesToC(root.get()) + ";\n";
 }

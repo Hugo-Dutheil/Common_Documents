@@ -38,8 +38,7 @@ private:
     expression* currentExpr;
     std::vector<var> varList;
     std::vector<FinalExpr*> finalExpr;
-    std::ofstream outputfile;
-    static bool firstParserDeclared;
+    std::string outputString;
 
     [[nodiscard]] inline std::optional<Token> peek(size_t ahead = 0) const {
         if(m_index+ahead >= currentExpr->tokenList.size()){return{};}
@@ -86,12 +85,6 @@ private:
 
     }
 
-    void writeInCfile(){
-        //applying on the currentExpression
-        //get each node of the parse tree of the expression from left to right bottom to top
-
-
-    }
 
     std::unique_ptr<TokenNode> parse(expression const parsedExpr){
         currentExpr = new expression(parsedExpr);
@@ -102,17 +95,11 @@ private:
         return root;
     }
 
-    void initializeOutputFile(std::string const& name){
-        outputfile = std::ofstream(name, std::ios::app);
-        outputfile.precision(15);
-        outputfile << "#include \"customMath.hpp\"\n#include<cmath>\n\n"<< std::endl;
-    }
 
 public:
 
-    explicit Parser(std::vector<Token> tokens, std::string output) : m_tokens(std::move(tokens)), outputfile(output){
+    explicit Parser(std::vector<Token> tokens) : m_tokens(std::move(tokens)){
         if(!m_tokens.empty()){
-            if(!firstParserDeclared) initializeOutputFile(output); firstParserDeclared = 1;
             currentExpr = new expression(m_tokens);
             seperateExpr();                                                                                              // seperates all the ';'
             size_t tempExprsSize = exprs.size();                                                                         // the following function will add some expressions and we only want to itterate on the original ones
@@ -132,8 +119,6 @@ public:
                 delete currentExpr;
             }
             currentExpr = nullptr;
-
-            writeInCfile();
         } else {
             std::cout << "Created an empty parser\n";
         }
@@ -252,7 +237,7 @@ public:
                 val.push_back(consume());
             }
             expression expr = expression(val);
-            declareVar(outputfile, name, parse(expr));
+            outputString += declareVar(name, parse(expr));
         }
     }
 
@@ -284,6 +269,10 @@ public:
         return  token==TokenType::log || token==TokenType::exp;
     }
 
-    inline void setFirstParser(bool const& isDeclared){firstParserDeclared = isDeclared;}
+    void writeInCfile(std::ofstream& outputfile){
+        //applying on the currentExpression
+        //get each node of the parse tree of the expression from left to right bottom to top
+        outputfile << outputString;
 
+    }
 };

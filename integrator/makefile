@@ -16,13 +16,11 @@ all: clean $(binaries)
 
 customMath.o: customMath.cpp customMath.hpp constants.hpp
 
-parser.o: parser.cc parser.hpp tokenization.hpp TokensToFunc.hpp tokenToC.hpp node.hpp
-
 tokenToC.o: tokenToC.cpp tokenToC.hpp node.hpp tokenization.hpp TokensToFunc.hpp constants.hpp parser.hpp
 
 main.o: main.cc tokenization.hpp parser.hpp constants.hpp
 
-main: main.o tokenToC.o customMath.o parser.o
+main: main.o tokenToC.o customMath.o
 
 .PHONY: clean
 clean:

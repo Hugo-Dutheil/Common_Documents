@@ -1,16 +1,11 @@
 #pragma once
 
-#include <array>
 #include <cmath>
 #include <cstddef>
 #include <cstdlib>
-#include <iostream>
-#include <memory>
 #include <optional>
 #include <string>
 #include <vector>
-#include "constants.hpp"
-#include "customMath.hpp"
 #include "tokenization.hpp"
 
 class expression;
@@ -33,42 +28,6 @@ public:
     inline std::string getName() const {return name;}
 };
 
-struct hyperGeo {
-    double prefactor;
-    std::vector<double> top;
-    std::vector<double> bot;
-    var Var;
-    int ordreDeriv;
-
-    void applyDeriv (){
-        for (size_t i(0); i < top.size(); i++){
-            prefactor *= CM::risingFact(top.at(i), ordreDeriv);
-            top.at(i) += ordreDeriv;
-        }
-        for (size_t i(0); i < bot.size(); ++i){
-            prefactor /= CM::risingFact(bot.at(i), ordreDeriv);
-            bot.at(i) += ordreDeriv;
-        }
-    }
-
-    double evaluateVal(double const& x) const{
-        double res (0);
-        int n (0);
-        while (n <= EHN) {
-            double interRes = 1.;
-            for(auto const& coef : top){
-                interRes *= CM::risingFact(coef, n);
-            }
-            for (auto const& coef : bot){
-                interRes /= CM::risingFact(coef, n);
-            }
-            interRes *= pow(x, n);
-            res += interRes;
-            ++n;
-        }
-        return res;
-    }
-};
 
 struct expression {
 
