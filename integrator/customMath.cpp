@@ -17,16 +17,19 @@ long unsigned int fact(unsigned int const& x){
 }
 
 double fact(double const& x){
-    if(x - ceil(x) < 1.+epsilon && x-ceil(x) > 1.+epsilon){
+    std::cout << "x = " << x << std::endl;
+    if(x - ceil(x) < 1.+epsilon && x-ceil(x) > 1. -epsilon){
         std::cerr << "Error : evaluating Gamma function at asymptote : " << x- ceil(x) << std::endl;
     }
+    if(x > 1-epsilon && x < 1+epsilon ) return 1.;
+    double res = fact(static_cast<unsigned int>(floor(x)));
+    double xLeft = x -floor(x);
+    std::cout << "x left = " << xLeft << std::endl;
+    if(xLeft == 0) return res;
     //methode de Simpson
-    double res = 0.;
-    for (int i (0); i <= EHN; ++i){
-        res += ((exp(-i)*pow(i, x-1.) + 4.*(exp(-(i+.5))*pow(i+.5, x-1.))) + exp(-(i+1.))*pow(i+1, x-1.))/(6.*EHN);
-        if (res > EHN){
-            return EHN;
-        }
+    for (int i (0); i <= ABSN; ++i){
+        res += ((exp(-i)*pow(i, xLeft) + 4.*(exp(-(i+.5))*pow(i+.5, xLeft))) + exp(-(i+1.))*pow(i+1., xLeft))/(6.*ABSN);
+        std::cout << res << std::endl;
     }
     return res;
 }
@@ -65,10 +68,11 @@ double risingFact(double const& a, double const& n){
 
     double hyperGeo::evaluateVal(double const& x) const{
         double res (0);
-        int n (0);
+        double n (0.);
+        //unsigned int n (0);
         std::cout  << "Entered evaluation\n";
-        while (n <= EHN) {
-            std::cout << "iteration " << n << std::endl;
+        while (n < ABSN) {
+            std::cout << "iteration " << n <<" " << res <<  std::endl;
             double interRes = 1.;
             for(auto const& coef : top){
                 interRes *= risingFact(coef, n);
@@ -77,6 +81,7 @@ double risingFact(double const& a, double const& n){
                 interRes /= risingFact(coef, n);
             }
             interRes *= pow(x, n);
+            interRes /= fact(n);
             res += interRes;
             ++n;
         }
@@ -84,7 +89,7 @@ double risingFact(double const& a, double const& n){
         return res;
     }
 
-expFunc::expFunc(double x) : hyperGeo(x, 1., {1.}, {1.}) {}
+expFunc::expFunc(double x) : hyperGeo(x, 1., {}, {}) {}
 namespace CM {
     double exp(double const& x) {
         expFunc temp (x);

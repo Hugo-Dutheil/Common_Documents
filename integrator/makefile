@@ -22,6 +22,10 @@ main.o: main.cc tokenization.hpp parser.hpp constants.hpp
 
 main: main.o tokenToC.o customMath.o
 
+outputFile.o: outputFile.cc customMath.hpp
+
+outputFile: outputFile.o customMath.o
+
 .PHONY: clean
 clean:
 	rm -f $(binaries) *.o
