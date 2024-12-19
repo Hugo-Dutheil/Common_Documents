@@ -11,6 +11,7 @@
 #include <iostream>
 #include <memory>
 #include <optional>
+#include <sstream>
 #include <string>
 #include <utility>
 #include <vector>
@@ -39,6 +40,8 @@ private:
     std::vector<var> varList;
     std::vector<FinalExpr*> finalExpr;
     std::string outputString;
+    double beginRange;
+    double endRange;
 
     [[nodiscard]] inline std::optional<Token> peek(size_t ahead = 0) const {
         if(m_index+ahead >= currentExpr->tokenList.size()){return{};}
@@ -92,25 +95,43 @@ private:
         parseFunctions();
         std::unique_ptr<TokenNode> root = parse_expr(currentExpr->tokenList);
         delete currentExpr;
+        currentExpr = nullptr;
         return root;
     }
 
+    void getRange(){
+        m_index = 0;
+        std::cout << exprs.size() << std::endl;
+        currentExpr = new expression(exprs.at(0));
+        expect(TokenType::Lspar);
+        beginRange = std::stof(*expect(TokenType::float_lit).value);
+        expect(TokenType::col);
+        endRange = std::stof(*expect(TokenType::float_lit).value);
+        expect(TokenType::Rspar);
+        if(peek().has_value()) {
+            std::cerr << "Error : not expecting anything after range delcaration\n";
+            exit(EXIT_FAILURE);
+        }
+        delete currentExpr;
+    }
 
 public:
 
     explicit Parser(std::vector<Token> tokens) : m_tokens(std::move(tokens)){
         if(!m_tokens.empty()){
             currentExpr = new expression(m_tokens);
-            seperateExpr();                                                                                              // seperates all the ';'
-            size_t tempExprsSize = exprs.size();                                                                         // the following function will add some expressions and we only want to itterate on the original ones
+            seperateExpr(); // seperates all the ';'
+            size_t tempExprsSize = exprs.size(); // the following function will add some expressions and we only want to itterate on the original ones
             delete currentExpr;
-            for(size_t i(0); i < tempExprsSize; ++i){
+            getRange();
+            for(size_t i(1); i < tempExprsSize; ++i){
                 currentExpr = new expression(exprs.at(i));
                 std::cout << currentExpr->tokenList.size() << " here\n";
-                parseDeclaration();                                                                                      // searches for 'Let [identifier] = [expr]'
+                parseDeclaration(); // searches for 'Let [identifier] = [expr]'
+                if(currentExpr == NULL) currentExpr = new expression(exprs.at(i));
+                ParsePrint(); // searches for print [identifier]
             }
             for(size_t i(tempExprsSize); i < exprs.size(); ++i){
-            //for(size_t i(0); i < 1; ++i){
                 std::cout << std::endl << std::endl << std::endl << "Parsing expression : " << i << std::endl << std::endl << std::endl;
                 currentExpr = new expression(exprs[i]);
                 parseFunctions();
@@ -236,8 +257,22 @@ public:
             while(peek().has_value()){
                 val.push_back(consume());
             }
-            expression expr = expression(val);
-            outputString += declareVar(name, parse(expr));
+            delete currentExpr;
+            outputString += declareVar(name, parse(expression(val)));
+        } else {std::cout << "not a declaration, moving on\n";}
+    }
+
+
+    void ParsePrint (){
+        m_index = 0;
+        if(peek().has_value() && peek().value().type == TokenType::print){
+            consume(); //consume the print
+            std::vector<Token> buffer;
+            while (peek().has_value()){
+                buffer.push_back(consume());
+            }
+            delete currentExpr;
+            outputString += printValue(parse(expression(buffer)));
         }
     }
 

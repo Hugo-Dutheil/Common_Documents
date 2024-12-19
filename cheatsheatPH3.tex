@@ -10,28 +10,42 @@
 \section{formules importantes}
 \subsection {Théorème de Gauss}
 \begin{equation}
-	\oint_S \vec{A} \cdot d\vec{s} = \int_V \nabla \cdot \vec{A} dV
+	\oint_S \vec{A} \cdot d\vec{s} = \int_V \Vec \nabla \cdot \vec{A} dV
 	\label{The. Gauss}
 \end{equation}
 \begin{equation}
-	\oint_S f d\vec{s} = \int_V \nabla f dV
+	\oint_S f d\vec{s} = \int_V \Vec \nabla f dV
 \end{equation}
 \subsection{Théorème de Stokes}
 \begin{equation}
-	\oint_C \vec{A} \cdot d\vec{l} = \int \nabla \times \vec{A} d\vec{s}
+	\oint_C \vec{F} \cdot d\vec{l} = \int \left( \Vec \nabla \times \vec{A}\right) \cdot d\vec{s}
 \end{equation}
 \begin{equation}
-	\oint_C d d\vec{l} = - \int_S \nabla f \times d\vec{s}
+	\oint_C f d\vec{l} = - \int_S \Vec \nabla f \times d\vec{s}
+\end{equation}
+\subsection{Acceleration généralisée}
+\begin{equation}
+    \Vec a = (\Vec v \cdot \Vec \nabla) \Vec v + \frac{\partial \Vec v}{\partial t}
 \end{equation}
 \section{Fluidique}
+\subsection{Conditions fluidiques}
+    Steady Flow $\equiv \frac{\partial v(x,t)}{\partial t} = 0$, incompressible $\equiv \Vec \nabla \cdot \Vec v = 0 \equiv \rho = const$
+\subsection{Nombre de Reynolds}
+\begin{equation}
+    \mathcal R = \frac{\rho}{\eta}vL \hspace{1em} laminaire : 0 < laminaire < 1200 < transitoire <  5\cdot 10^5 < turbulent
+\end{equation}
 \subsection{Equation de continuité}
+\begin{equation}
+    \Vec{F} = \iint_\Sigma P\cdot d\Vec S \cdot h = \rho \Vec g A h
+\end{equation}
 \begin{equation}
 	\frac{\partial \rho}{\partial t} + \nabla \cdot \left(\rho \vec{v}\right) = 0
 \end{equation}
 \subsection{Navier-Stokes}
-\begin{equation}
-	-\nabla P + \rho \vec{g} + \eta\nabla^2\vec{v} = \rho\frac{d\vec{v}}{dt}
-\end{equation}
+\begin{align}
+	-\nabla P + \rho \vec{g} + \eta\nabla^2\vec{v} &= \rho\frac{d\vec{v}}{dt} \\
+	\rho \left( \frac{\partial \Vec v}{\partial t} + \Vec \Omega \times \Vec v + \frac{1}{2}\nabla v^2 \right) &= -\nabla P -\rho\nabla\phi + \eta\nabla^2\Vec v + (\eta + \eta^*)\nabla(\Vec \nabla \cdot \Vec v)
+\end{align}
 \subsection{Equation d'Euler pour fluides parfaits}
 \begin{equation}
 	- \nabla P + \rho \vec{g} = \rho\frac{d\vec{v}}{dt}
@@ -83,20 +97,31 @@ De manière générale :
 	           & \implies \nabla(P + \rho g z) = 0 \implies \fbox{$P + \rho gz = const$} \\
 	\text{Si } & P(z=0) = P_0 \implies \fbox{$P(z) = P_0 - \rho gz$}
 \end{align*}
-On en déduit que la pression subit par un point ne dépend que de la hauteur de la colonne de fluide \textbf{SI IL EST INCOMPRESSIBLE}.
+On en déduit que la pression subit par un point ne dépend que de la hauteur de la colonne de fluide \textbf{S' IL EST INCOMPRESSIBLE}.
+\section{Electro-Magnétisme}
+\subsection{Champs éléctrique}
+\title{Coulomb} :
+\begin{align}
+    \Vec F &= \frac{1}{4\pi\epsilon_0}\frac{q_1 q_2 \^r}{r^2} \\
+    \Vec F (\Vec r) &= \frac{q}{4\pi\epsilon_0} \int \frac{\^r}{r^2} dq' = \frac{q}{4\pi\epsilon_0} \int \frac{\^r}{r^2} \rho(\vec r)dV
+\end{align}
 \subsection{Dipôles éléctriques}
+Le dipôle associé à des particules est :
+\begin{equation}
+    \Vec p = q \Vec d, \hspace{1em} \text{ou bien} \hspace{1em} \Vec p = \int_V \rho(\Vec r')(\Vec r' - \Vec r) d^3\Vec r'
+\end{equation}
 Le moment appliqué par un champs electrique $\vec{E}$: \\
 \begin{equation}
 	\vec{\tau} = \vec{p} \times \vec{E}
 \end{equation}
-Force applied : \\
+Force appliquée : \\
 \begin{equation}
 	\vec{F} = \left(\vec{p} \cdot \nabla\right)\vec{E}
 \end{equation}
 
-Tension induite par une capacité :
+Tension induite et energie associée par une capacité :
 \begin{equation}
-    U = \frac{Q}{C}
+    V = \frac{Q}{C}, \hspace{2em} U = -\Vec p \times \Vec E
 \end{equation}
 
 \section{Magnetism}
@@ -143,7 +168,6 @@ Le flux, cependant, est donné par :
 $$
 	\phi_{induit} = LI
 $$
-
 \title{\textbf{Inductence mutuel}} \\ \\
 En supposant 2 sources de courant, l'inductance mutuel est :
 
@@ -155,6 +179,5 @@ Ce qui permer de calculé le flux induit :
 \begin{equation}
 	\Phi_{ind, i} = -\frac{\partial \phi_i}{\partial t} = - \sum_{k\neq i} M_{ik}\frac{\partial I_k}{\partial t}
 \end{equation}
-
 
 \end{document}

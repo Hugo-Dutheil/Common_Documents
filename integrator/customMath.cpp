@@ -69,7 +69,6 @@ double risingFact(double const& a, double const& n){
     double hyperGeo::evaluateVal(double const& x) const{
         double res (0);
         double n (0.);
-        //unsigned int n (0);
         std::cout  << "Entered evaluation\n";
         while (n < ABSN) {
             std::cout << "iteration " << n <<" " << res <<  std::endl;

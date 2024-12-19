@@ -12,8 +12,8 @@
 #include <fstream>
 
 
-//                      0   1       2     3     4      5    6   7       8         9     10      11     12   13     14  15   16   17    18     19     20     21
-enum class TokenType {func, expr, Deriv, col, comma, semi, Let, exp, float_lit, Lpar, Rpar, variable, log, mult, add, sub, div, pow, equal, Lspar, Rspar, fact};
+//                      0     1     2     3     4      5    6   7       8         9     10      11     12   13     14  15   16   17    18     19     20   21
+enum class TokenType {func, expr, Deriv, col, comma, semi, Let, exp, float_lit, Lpar, Rpar, variable, log, mult, add, sub, div, pow, equal, Lspar, Rspar, fact, print};
 
 struct Token {
     TokenType type;
@@ -88,6 +88,9 @@ public:
                     buffer.clear();
                 } else if (buffer == "D"){
                     tokens.push_back({.type = TokenType::Deriv});
+                    buffer.clear();
+                } else if (buffer == "print"){
+                    tokens.push_back({.type = TokenType::print});
                     buffer.clear();
                 } else {
                     for (auto const& variable : variableList){

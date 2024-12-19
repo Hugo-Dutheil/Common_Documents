@@ -55,10 +55,6 @@ std::string tokenToC (Token const& token){
     exit(EXIT_FAILURE);
 }
 
-std::string nodeToC (TokenNode* const node){
-    return "Da big switch case over here";
-}
-
 std::string nodesToC(Node* const root){
     std::string str("");
     if(root->Left() != nullptr){
@@ -75,4 +71,8 @@ std::string nodesToC(Node* const root){
 
 std::string declareVar (std::string const& identifier, std::unique_ptr<TokenNode> const root){
    return "double " + identifier + " = " + nodesToC(root.get()) + ";\n";
+}
+
+std::string printValue (std::unique_ptr<TokenNode> toPrint){
+    return "std::cout << " + nodesToC(toPrint.get()) + " << \"\\n\";\n";
 }
