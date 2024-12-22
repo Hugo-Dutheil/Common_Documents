@@ -2,6 +2,7 @@
 
 #include"tokenization.hpp"
 #include <algorithm>
+#include <array>
 #include <fstream>
 #include <ostream>
 #include <span>
@@ -18,6 +19,7 @@
 #include "TokensToFunc.hpp"
 #include "tokenToC.hpp"
 #include "node.hpp"
+#include <array>
 
 
 class FinalExpr {
@@ -40,8 +42,7 @@ private:
     std::vector<var> varList;
     std::vector<FinalExpr*> finalExpr;
     std::string outputString;
-    double beginRange;
-    double endRange;
+    std::vector<std::pair<std::string, std::array<double, 2>>> varRanges;
 
     [[nodiscard]] inline std::optional<Token> peek(size_t ahead = 0) const {
         if(m_index+ahead >= currentExpr->tokenList.size()){return{};}
@@ -99,20 +100,33 @@ private:
         return root;
     }
 
-    void getRange(){
+    size_t findRange(){
+        size_t counter(0);
         m_index = 0;
         std::cout << exprs.size() << std::endl;
         currentExpr = new expression(exprs.at(0));
-        expect(TokenType::Lspar);
-        beginRange = std::stof(*expect(TokenType::float_lit).value);
-        expect(TokenType::col);
-        endRange = std::stof(*expect(TokenType::float_lit).value);
-        expect(TokenType::Rspar);
-        if(peek().has_value()) {
-            std::cerr << "Error : not expecting anything after range delcaration\n";
-            exit(EXIT_FAILURE);
+        while (peek().has_value() && peek().value().type == TokenType::Lspar) {
+
+            expect(TokenType::Lspar);
+            std::string identifier = expect(TokenType::variable).value_or();
+            expect(TokenType::comma);
+            double beginRange = std::stof(*expect(TokenType::float_lit).value);
+            expect(TokenType::col);
+            double endRange = std::stof(*expect(TokenType::float_lit).value);
+            expect(TokenType::Rspar);
+            varRanges.push_back({identifier, {beginRange, endRange}});
+            ++counter;
+            delete currentExpr;
+            currentExpr = new expression(exprs.at(counter));
+            std::cout << "Found a new variable with declared range :" << counter << std::endl;
+            if(peek().has_value()) {
+                std::cerr << "Error : not expecting anything after range delcaration\n";
+                exit(EXIT_FAILURE);
+            }
+            m_index = 0;
         }
         delete currentExpr;
+        return counter;
     }
 
 public:
@@ -123,8 +137,8 @@ public:
             seperateExpr(); // seperates all the ';'
             size_t tempExprsSize = exprs.size(); // the following function will add some expressions and we only want to itterate on the original ones
             delete currentExpr;
-            getRange();
-            for(size_t i(1); i < tempExprsSize; ++i){
+            size_t startExpr = findRange();
+            for(size_t i(startExpr); i < tempExprsSize; ++i){
                 currentExpr = new expression(exprs.at(i));
                 std::cout << currentExpr->tokenList.size() << " here\n";
                 parseDeclaration(); // searches for 'Let [identifier] = [expr]'
@@ -206,7 +220,7 @@ public:
                     else{subBuff.push_back(tokens.at(j));}
                     ++j;
                 }
-                std::cout << "J = " << j << " " << i << " and the size of tokens = " << tokens.size() << std::endl;
+                std::cout << "J = " << j << ", i = " << i << " and the size of tokens = " << tokens.size() << std::endl;
                 std::cout << "Left token = " << static_cast<int>(tokens.at(i).type) << "\n Right one = " << static_cast<int>(tokens.at(j).type) << std::endl;
                 tokens.erase(tokens.begin()+ i, tokens.begin()+j + 1);
                 tokens.insert(tokens.begin()+i, Token({.type = TokenType::expr, .expr = new std::vector<Token>(subBuff)}));
@@ -308,6 +322,9 @@ public:
         //applying on the currentExpression
         //get each node of the parse tree of the expression from left to right bottom to top
         outputfile << outputString;
+    }
 
+    std::vector<std::pair<std::string, std::array<double, 2>>> getRange() const {
+        return varRanges;
     }
 };

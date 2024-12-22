@@ -101,6 +101,11 @@ public:
                             continue;
                         }
                     }
+                    if(tokens.back().type == TokenType::Lspar){
+                        tokens.push_back({.type = TokenType::variable, .value = buffer});
+                        isAVariable = true;
+                        variableList.push_back({buffer, true});
+                    }
                     if (!isAVariable){
                         std::cerr << "Not a valid word" << std::endl;
                         exit(EXIT_FAILURE);
@@ -163,61 +168,6 @@ public:
                 exit(EXIT_FAILURE);
             }
         }
-
-
-        // for(size_t i = 0; i < str.length(); i++) {
-        //     char c = str.at(i);
-        //     if (std::isalpha(c)){
-        //         buffer.push_back(c);
-        //         i++;
-        //         while(std::isalnum(str.at(i))){
-        //             buffer.push_back(str.at(i));
-        //             i++;
-        //         }
-        //         i--;
-        //         if (buffer == "exp") {
-        //             tokens.push_back({.type = TokenType::exp});
-        //             buffer.clear();
-        //             continue;
-        //         } else {
-        //             std::cerr << "Not a valid word" << endl;
-        //             exit(EXIT_FAILURE);
-        //         }
-        //     }
-
-        //     else if(std::isspace(c)){
-        //         continue;
-        //     }
-
-        //     else if(std::isdigit(c)){
-        //         buffer.push_back(c);
-        //         i++;
-        //         while(std::isdigit(str.at(i))){
-        //             buffer.push_back(str.at(i));
-        //             i++;
-        //         }
-        //         i--;
-        //         tokens.push_back({.type = TokenType::int_lit, .value = buffer});
-        //         buffer.clear();
-        //     }
-        //     else if(std::ispunct(c)){
-        //         buffer.push_back(c);
-        //         if(buffer == "("){
-        //             tokens.push_back({.type = TokenType::Lpar});
-        //         }
-        //         else if (buffer == ")"){
-        //             tokens.push_back({.type = TokenType::Rpar});
-        //         } else {
-        //             std::cerr << "Not a valid punctuation" << endl;
-        //             exit(EXIT_FAILURE);
-        //         }
-        //         buffer.clear();
-        //     }
-        //     else {
-        //         std::cerr << "Not a valid input" << endl;
-        //         exit(EXIT_FAILURE);
-        //     }
-        //}
         std::cout << tokens.size() << std::endl;
         for (Token token :tokens){
             std::cout << static_cast<typename std::underlying_type<TokenType>::type>(token.type) << std::endl;
