@@ -2,25 +2,26 @@
 #include<cmath>
 #include<iostream>
 #include<fstream>
+#include<array>
 
 int main () {
-double w = 5*x;
-double exponentiel = CM::exp(x)*(12/4)+1;
-std::cout << exponentiel << "\n";
-double z = exponentiel-y;
-std::cout << (z) << "\n";
-std::ofstream ofs(results.txt);
-ofs.precision(15);
+std::array<double, 50> x {0.000000, 1.000000, 2.000000, 3.000000, 4.000000, 5.000000, 6.000000, 7.000000, 8.000000, 9.000000, 10.000000, 11.000000, 12.000000, 13.000000, 14.000000, 15.000000, 16.000000, 17.000000, 18.000000, 19.000000, 20.000000, 21.000000, 22.000000, 23.000000, 24.000000, 25.000000, 26.000000, 27.000000, 28.000000, 29.000000, 30.000000, 31.000000, 32.000000, 33.000000, 34.000000, 35.000000, 36.000000, 37.000000, 38.000000, 39.000000, 40.000000, 41.000000, 42.000000, 43.000000, 44.000000, 45.000000, 46.000000, 47.000000, 48.000000, 49.000000};
+std::array<double, 50> y {12.000000, 12.960000, 13.920000, 14.880000, 15.840000, 16.800000, 17.760000, 18.720000, 19.680000, 20.640000, 21.600000, 22.560000, 23.520000, 24.480000, 25.440000, 26.400000, 27.360000, 28.320000, 29.280000, 30.240000, 31.200000, 32.160000, 33.120000, 34.080000, 35.040000, 36.000000, 36.960000, 37.920000, 38.880000, 39.840000, 40.800000, 41.760000, 42.720000, 43.680000, 44.640000, 45.600000, 46.560000, 47.520000, 48.480000, 49.440000, 50.400000, 51.360000, 52.320000, 53.280000, 54.240000, 55.200000, 56.160000, 57.120000, 58.080000, 59.040000};
 
 
 std::cout << "There are :" << 2<< " variables declared" << std::endl;
 
 std::cout << "There are :" << 2<< " variables declared" << std::endl;
 
-for (short unsigned int iterator(0); iterator<50.000000; ++iterator){
- 
-for (short unsigned int iterator1(0); iterator1<50.000000; ++iterator1){
- 
+for (short unsigned int iterator(0); iterator<50; ++iterator){
+
+for (short unsigned int iterator1(0); iterator1<50; ++iterator1){
+
+    double w = 5*x.at(iterator);
+    double exponentiel = CM::exp(x.at(iterator))*(12/4)+1;
+    std::cout << exponentiel << "\n";
+    double z = exponentiel-y.at(iterator1);
+    std::cout << (z) << "\n";
 }
 }
 return 0;

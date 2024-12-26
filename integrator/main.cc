@@ -46,7 +46,7 @@ int main(int argc, char* argv[]){
     std::ofstream outputfileC;
     outputfileC = std::ofstream(CFILE);
     outputfileC.precision(15);
-    outputfileC << "#include \"customMath.hpp\"\n#include<cmath>\n#include<iostream>\n#include<fstream>\n\n"<<
+    outputfileC << "#include \"customMath.hpp\"\n#include<cmath>\n#include<iostream>\n#include<fstream>\n#include<array>\n\n"<<
     "int main () {\n";
 
     Parser parser (tokens);
@@ -57,7 +57,7 @@ int main(int argc, char* argv[]){
         outputfileC << "\nstd::cout << \"There are :\" << " << varRanges.size() << "<< \" variables declared\" << std::endl;\n" ;
     }
 
-    std::string toInsert = ;
+    std::string toInsert = "";
 
     outputfileC << createAloop("iterator", varRanges.size(), toInsert);
 

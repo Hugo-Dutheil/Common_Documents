@@ -1,5 +1,6 @@
 #pragma once
 
+#include "constants.hpp"
 #include"tokenization.hpp"
 #include <algorithm>
 #include <array>
@@ -123,6 +124,19 @@ private:
                 std::cerr << "Error : not expecting anything after range delcaration\n";
                 exit(EXIT_FAILURE);
             }
+
+            std::string toWrite = "std::array<double, ";
+            toWrite +=   std::to_string(Npoints);
+            toWrite += "> ";
+            toWrite += identifier;
+            toWrite += " {";
+            for(int i (0); i < Npoints; ++i){
+                if(i > 0) toWrite +=", ";
+                toWrite+= std::to_string(beginRange + i*(endRange -beginRange)/Npoints);
+
+            }
+            toWrite +="};\n";
+            outputString += toWrite;
             m_index = 0;
         }
         delete currentExpr;
