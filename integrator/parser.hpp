@@ -4,6 +4,7 @@
 #include"tokenization.hpp"
 #include <algorithm>
 #include <array>
+#include <csignal>
 #include <fstream>
 #include <ostream>
 #include <span>
@@ -141,6 +142,23 @@ private:
         }
         delete currentExpr;
         return counter;
+    }
+
+    std::string parseGraphing (){
+        if(peek().has_value() && peek().value().type == TokenType::graph){
+            consume(); // consume the graph token
+            expect(TokenType::Lspar);
+            short unsigned  int parCounter = 1;
+            std::vector<Token> buffer;
+
+            do {
+                if (peek().value().type == TokenType::Rspar) --parCounter;
+                if (peek().value().type == TokenType::Lspar) ++parCounter;
+                if(parCounter > 0) buffer.push_back(consume());
+            } while (peek().has_value() && parCounter > 0);
+            expect(TokenType::Rspar); // check that it exists with the parCounter being reached at 0 and not because we ran out of tokens
+
+        }
     }
 
 public:

@@ -13,7 +13,7 @@
 
 
 //                      0     1     2     3     4      5    6   7       8         9     10      11     12   13     14  15   16   17    18     19     20   21
-enum class TokenType {func, expr, Deriv, col, comma, semi, Let, exp, float_lit, Lpar, Rpar, variable, log, mult, add, sub, div, pow, equal, Lspar, Rspar, fact, print};
+enum class TokenType {func, expr, Deriv, col, comma, semi, Let, exp, float_lit, Lpar, Rpar, variable, log, mult, add, sub, div, pow, equal, Lspar, Rspar, fact, print, graph};
 
 struct Token {
     TokenType type;
@@ -103,7 +103,10 @@ public:
                 } else if (buffer == "print"){
                     tokens.push_back({.type = TokenType::print});
                     buffer.clear();
-                } else {
+                } else if(buffer == "graph"){
+                    tokens.push_back({.type = TokenType::graph});
+                    buffer.clear();
+                }else {
                     for (auto const& variable : variableList){
                         if (buffer == variable.first) {
                             tokens.push_back({.type = TokenType::variable, .value = buffer});

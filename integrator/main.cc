@@ -51,7 +51,7 @@ int main(int argc, char* argv[]){
     Parser parser (tokens);
     std::vector<std::pair<std::string, std::array<double, 2>>> varRanges = parser.getRange();
     for (int i (0); i < variables.size(); ++i){
-        outputfileC << "std::ofstream ofs("<< "\""<< variables + std::string(RESULT_FILE)<< "\"" << ");\nofs.precision(15);\n\n";
+        outputfileC << "std::ofstream ofs_" + variables.at(i)+"("<< "\""<< variables.at(i) + "_" + std::string(RESULT_FILE)<< "\"" << ");\nofs_" +variables.at(i) + ".precision(15);\n\n";
     }
 
     outputfileC << parser.writeRangeVars();
