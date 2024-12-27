@@ -1,5 +1,6 @@
 #pragma once
 
+#include "constants.hpp"
 #include"tokenization.hpp"
 #include <algorithm>
 #include <array>
@@ -43,6 +44,7 @@ private:
     std::vector<FinalExpr*> finalExpr;
     std::string outputString;
     std::vector<std::pair<std::string, std::array<double, 2>>> varRanges;
+    std::string rangeDeclarationStr;
 
     [[nodiscard]] inline std::optional<Token> peek(size_t ahead = 0) const {
         if(m_index+ahead >= currentExpr->tokenList.size()){return{};}
@@ -123,6 +125,18 @@ private:
                 std::cerr << "Error : not expecting anything after range delcaration\n";
                 exit(EXIT_FAILURE);
             }
+
+            std::string toWrite = "std::array<double, ";
+            toWrite +=   std::to_string(Npoints);
+            toWrite += "> ";
+            toWrite += identifier;
+            toWrite += " {";
+            for(int i (0); i < Npoints; ++i){
+                if(i > 0) toWrite +=", ";
+                toWrite+= std::to_string(beginRange + i*(endRange -beginRange)/(Npoints-1));
+            }
+            toWrite +="};\n";
+            rangeDeclarationStr += toWrite;
             m_index = 0;
         }
         delete currentExpr;
@@ -318,13 +332,24 @@ public:
         return  token==TokenType::log || token==TokenType::exp;
     }
 
-    void writeInCfile(std::ofstream& outputfile){
+    std::string writeInCfile(){
         //applying on the currentExpression
         //get each node of the parse tree of the expression from left to right bottom to top
-        outputfile << outputString;
+        return outputString;
     }
 
     std::vector<std::pair<std::string, std::array<double, 2>>> getRange() const {
         return varRanges;
+    }
+
+    bool isARangeVar(std::string const& ident){
+        for(auto const& var : varRanges){
+            if(ident == var.first) return true;
+        }
+        return false;
+    }
+
+    [[nodiscard]] std::string writeRangeVars () const{
+        return rangeDeclarationStr;
     }
 };

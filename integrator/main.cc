@@ -11,17 +11,15 @@
 #include "constants.hpp"
 
 
-std::string createAloop (std::string const& iterator, size_t iterations, std::string const& toInsert){
+std::string createAloop (std::vector<std::pair<std::string, std::array<double, 2>>> const& varRange, std::string const& toInsert, size_t counter = 0){
 
-    std::string str = "\nfor (short unsigned int " + iterator + "(0); " + iterator
-                    + "<" + std::to_string(Npoints) + "; ++" + iterator + "){\n ";
-    --iterations;
-    if(iterations > 0){
-        str += createAloop(iterator + std::to_string(iterations), iterations, toInsert);
+    std::string str = "\nfor (auto const& " + varRange.at(counter).first + " : " + varRange.at(counter).first +"){\n ";
+    ++counter;
+    if(!(counter >= varRange.size())){
+        str += createAloop(varRange, toInsert, counter);
     } else {
         str += toInsert;
     }
-
     str += "\n}";
     return str;
 }
@@ -42,24 +40,25 @@ int main(int argc, char* argv[]){
     std::cout << contents << std::endl;
     Tokenizer lexer(contents);
     std::vector<Token> tokens = lexer.tokenize();
+    std::vector<std::string> variables = lexer.getVarList();
 
     std::ofstream outputfileC;
     outputfileC = std::ofstream(CFILE);
     outputfileC.precision(15);
-    outputfileC << "#include \"customMath.hpp\"\n#include<cmath>\n#include<iostream>\n#include<fstream>\n\n"<<
+    outputfileC << "#include \"customMath.hpp\"\n#include<cmath>\n#include<iostream>\n#include<fstream>\n#include<array>\n\n"<<
     "int main () {\n";
 
     Parser parser (tokens);
-    parser.writeInCfile(outputfileC);
-    std::vector<std::pair<std::string, std::array<double, 2>>> varRanges = parser.getRange();    outputfileC << "std::ofstream ofs("<< RESULT_FILE << ");\nofs.precision(15);\n\n";
-
-    for (size_t i (0); i < varRanges.size(); ++i) {
-        outputfileC << "\nstd::cout << \"There are :\" << " << varRanges.size() << "<< \" variables declared\" << std::endl;\n" ;
+    std::vector<std::pair<std::string, std::array<double, 2>>> varRanges = parser.getRange();
+    for (int i (0); i < variables.size(); ++i){
+        outputfileC << "std::ofstream ofs("<< "\""<< variables + std::string(RESULT_FILE)<< "\"" << ");\nofs.precision(15);\n\n";
     }
 
-    std::string toInsert = ;
+    outputfileC << parser.writeRangeVars();
 
-    outputfileC << createAloop("iterator", varRanges.size(), toInsert);
+    std::string toInsert = parser.writeInCfile();
+
+    outputfileC << createAloop(varRanges, toInsert);
 
 
     outputfileC << "\nreturn 0;\n}";

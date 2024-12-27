@@ -56,6 +56,17 @@ private:
     }
 
 public:
+
+    [[nodiscard]] inline std::vector<std::string> getVarList () const{
+        std::vector<std::string> strVec;
+        for(auto var : variableList){
+            if(var.second){
+                strVec.push_back(var.first);
+            }
+        }
+        return strVec;
+    }
+
     inline Tokenizer(const std::string src) : m_src(src){}
 
     inline std::vector<Token> tokenize() {
