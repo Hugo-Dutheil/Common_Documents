@@ -1,7 +1,8 @@
 # Fdb version 4
-["pdflatex"] 1734699991.21323 "/home/hdutheil/Documents/Common_Documents/cheatsheatPH3.tex" "cheatsheatPH3.pdf" "cheatsheatPH3" 1734699991.48353 2
-  "/home/hdutheil/Documents/Common_Documents/cheatsheatPH3.tex" 1734699991.10859 6904 2be47ed9bd02440cb148629ee3a6df18 ""
+["pdflatex"] 1735480269.67936 "/home/Hugo/Documents/Common_Documents/cheatsheatPH3.tex" "cheatsheatPH3.pdf" "cheatsheatPH3" 1735480269.95584 2
+  "/home/Hugo/Documents/Common_Documents/cheatsheatPH3.tex" 1735480269.60685 9418 1ad278f0095a4a488c12d348aa483640 ""
   "/usr/share/texlive/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc" 1136849721 2900 1537cc8184ad1792082cd229ecc269f4 ""
+  "/usr/share/texlive/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/usr/share/texlive/texmf-dist/fonts/tfm/jknappen/ec/tcrm1000.tfm" 1136768653 1536 e07581a4bb3136ece9eeb4c3ffab8233 ""
   "/usr/share/texlive/texmf-dist/fonts/tfm/public/amsfonts/cmextra/cmex7.tfm" 1246382020 1004 54797486969f23fa377b128694d548df ""
   "/usr/share/texlive/texmf-dist/fonts/tfm/public/amsfonts/cmextra/cmex8.tfm" 1246382020 988 bdf658c3bfc2d96d3c8b02cfc1c94c20 ""
@@ -57,10 +58,10 @@
   "/usr/share/texlive/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def" 1673989714 30429 213676d4c7327a21d91ddaed900e7b81 ""
   "/usr/share/texlive/texmf-dist/tex/latex/latexconfig/epstopdf-sys.cfg" 1279039959 678 4792914a8f45be57bb98413425e4c7af ""
   "/usr/share/texlive/texmf-dist/web2c/texmf.cnf" 1714953600 40900 887e0dc8cac988a9e9c574af364cf837 ""
-  "/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map" 1734485112.76807 293079 eb34fef57086acb79b142616bb11dc70 ""
-  "/var/lib/texmf/web2c/pdftex/pdflatex.fmt" 1734485103 6446973 9546b3453237e55170dab2521a5caa46 ""
-  "cheatsheatPH3.aux" 1734699991.41459 2109 78789aa626132af9e60e9624b00a7632 "pdflatex"
-  "cheatsheatPH3.tex" 1734699991.10859 6904 2be47ed9bd02440cb148629ee3a6df18 ""
+  "/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map" 1722275447.36582 4602615 ac1019cb4c4ba39710c2cf7f752b378d ""
+  "/var/lib/texmf/web2c/pdftex/pdflatex.fmt" 1731661999 7753300 16f85d69c6149ab1d12e4d8f522f44d3 ""
+  "cheatsheatPH3.aux" 1735480269.89985 2217 8ec34b4c36139111418d80c5b5c7d4f1 "pdflatex"
+  "cheatsheatPH3.tex" 1735480269.60685 9418 1ad278f0095a4a488c12d348aa483640 ""
   (generated)
   "cheatsheatPH3.aux"
   "cheatsheatPH3.log"

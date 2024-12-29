@@ -25,26 +25,26 @@
 \end{equation}
 \subsection{Acceleration généralisée}
 \begin{equation}
-    \Vec a = (\Vec v \cdot \Vec \nabla) \Vec v + \frac{\partial \Vec v}{\partial t}
+	\Vec a = (\Vec v \cdot \Vec \nabla) \Vec v + \frac{\partial \Vec v}{\partial t}
 \end{equation}
 \section{Fluidique}
 \subsection{Conditions fluidiques}
-    Steady Flow $\equiv \frac{\partial v(x,t)}{\partial t} = 0$, incompressible $\equiv \Vec \nabla \cdot \Vec v = 0 \equiv \rho = const$
+Steady Flow $\equiv \frac{\partial v(x,t)}{\partial t} = 0$, incompressible $\equiv \Vec \nabla \cdot \Vec v = 0 \equiv \rho = const$
 \subsection{Nombre de Reynolds}
 \begin{equation}
-    \mathcal R = \frac{\rho}{\eta}vL \hspace{1em} laminaire : 0 < laminaire < 1200 < transitoire <  5\cdot 10^5 < turbulent
+	\mathcal R = \frac{\rho}{\eta}vL \hspace{1em} laminaire : 0 < laminaire < 1200 < transitoire <  5\cdot 10^5 < turbulent
 \end{equation}
 \subsection{Equation de continuité}
 \begin{equation}
-    \Vec{F} = \iint_\Sigma P\cdot d\Vec S \cdot h = \rho \Vec g A h
+	\Vec{F} = \iint_\Sigma P\cdot d\Vec S \cdot h = \rho \Vec g A h
 \end{equation}
 \begin{equation}
 	\frac{\partial \rho}{\partial t} + \nabla \cdot \left(\rho \vec{v}\right) = 0
 \end{equation}
 \subsection{Navier-Stokes}
 \begin{align}
-	-\nabla P + \rho \vec{g} + \eta\nabla^2\vec{v} &= \rho\frac{d\vec{v}}{dt} \\
-	\rho \left( \frac{\partial \Vec v}{\partial t} + \Vec \Omega \times \Vec v + \frac{1}{2}\nabla v^2 \right) &= -\nabla P -\rho\nabla\phi + \eta\nabla^2\Vec v + (\eta + \eta^*)\nabla(\Vec \nabla \cdot \Vec v)
+	-\nabla P + \rho \vec{g} + \eta\nabla^2\vec{v}                                                             & = \rho\frac{d\vec{v}}{dt}                                                                          \\
+	\rho \left( \frac{\partial \Vec v}{\partial t} + \Vec \Omega \times \Vec v + \frac{1}{2}\nabla v^2 \right) & = -\nabla P -\rho\nabla\phi + \eta\nabla^2\Vec v + (\eta + \eta^*)\nabla(\Vec \nabla \cdot \Vec v)
 \end{align}
 \subsection{Equation d'Euler pour fluides parfaits}
 \begin{equation}
@@ -102,14 +102,23 @@ On en déduit que la pression subit par un point ne dépend que de la hauteur de
 \subsection{Champs éléctrique}
 \title{Coulomb} :
 \begin{align}
-    \Vec F &= \frac{1}{4\pi\epsilon_0}\frac{q_1 q_2 \^r}{r^2} \\
-    \Vec F (\Vec r) &= \frac{q}{4\pi\epsilon_0} \int \frac{\^r}{r^2} dq' = \frac{q}{4\pi\epsilon_0} \int \frac{\^r}{r^2} \rho(\vec r)dV
-\end{align}
+	\Vec F          & = \frac{1}{4\pi\epsilon_0}\frac{q_1 q_2 \^r}{r^2}                                                                  \\
+	\Vec F (\Vec r) & = \frac{q}{4\pi\epsilon_0} \int \frac{\^r}{r^2} dq' = \frac{q}{4\pi\epsilon_0} \int \frac{\^r}{r^2} \rho(\vec r)dV
+\end{align} \\
+\title{\textbf{Charges virtuelles}}\\
+Dans le cas où il y a une surface neutre, on peut modéliser la paroi neutre comme la présence de charges imaginaires qui contre-balance
+la charge du système comme un miroir.
+
 \subsection{Dipôles éléctriques}
 Le dipôle associé à des particules est :
 \begin{equation}
-    \Vec p = q \Vec d, \hspace{1em} \text{ou bien} \hspace{1em} \Vec p = \int_V \rho(\Vec r')(\Vec r' - \Vec r) d^3\Vec r'
+	\Vec p = q \Vec d, \hspace{1em} \text{ou bien} \hspace{1em} \Vec p = \int_V \rho(\Vec r')(\Vec r' - \Vec r) d^3\Vec r'
 \end{equation}
+Le champs electrique dû à un dipôle :
+\begin{equation}
+	\Vec E(\Vec r) = \frac{3}{4}\frac{\langle \vec p | {\hat R} \rangle |\hat R \rangle - \Vec p}{\pi \epsilon_0 R^3}
+\end{equation}
+
 Le moment appliqué par un champs electrique $\vec{E}$: \\
 \begin{equation}
 	\vec{\tau} = \vec{p} \times \vec{E}
@@ -121,7 +130,7 @@ Force appliquée : \\
 
 Tension induite et energie associée par une capacité :
 \begin{equation}
-    V = \frac{Q}{C}, \hspace{2em} U = -\Vec p \times \Vec E
+	V = \frac{Q}{C}, \hspace{2em} U = -\langle \Vec p | \Vec E \rangle
 \end{equation}
 
 \section{Magnetism}
@@ -179,4 +188,27 @@ Ce qui permer de calculé le flux induit :
 \begin{equation}
 	\Phi_{ind, i} = -\frac{\partial \phi_i}{\partial t} = - \sum_{k\neq i} M_{ik}\frac{\partial I_k}{\partial t}
 \end{equation}
+
+\newpage
+\subsection{Loi de Maxewell}
+
+\title{\textbf{Forme vectorielle}}
+\begin{alignat*}{4}
+	$
+	 & \Vec \nabla \cdot \Vec E   &  & = \frac{\rho}{\epsilon_0}, \hspace{10em}                           &  & \Vec \nabla \cdot \Vec D  &  & = \rho_{libre}                                \\
+	 & \Vec \nabla \times \Vec E  &  & = -\frac{\partial \Vec B}{\partial t},                             &  &                           &  &                                               \\
+	 & \Vec \nabla \cdot \Vec B   &  & = 0,                                                               &  &                           &  &                                               \\
+	 & \Vec \nabla \times \Vec  B &  & = \mu_0\Vec J + \mu_0\epsilon_0\frac{\partial \Vec E}{\partial t}, &  & \Vec \nabla \times \Vec H &  & = \Vec J + \frac{\partial \Vec D}{\partial t} \\
+	$
+\end{alignat*}
+\title{\textbf{Forme intégrale}}
+
+\begin{alignat*}{4}
+	$
+	 & \oint_\Sigma \langle E | dA \rangle &  & = \frac{\rho}{\epsilon_0}, \hspace{10em}                       &  & \oint_\Sigma \langle D | dA \rangle &  & = Q_{libre}                                                                         \\
+	 & \oint_\gamma \langle E | ds \rangle &  & = -\frac{\partial \Phi_B}{\partial t},                         &  &                                     &  &                                                                                     \\
+	 & \oint_\Sigma \langle B | dA \rangle &  & = 0,                                                           &  &                                     &  &                                                                                     \\
+	 & \oint_\gamma \langle B | ds \rangle &  & = \mu_0 I + \mu_0\epsilon_0\frac{\partial \Phi_E}{\partial t}, &  & \oint_\gamma \langle H | ds \rangle &  & = I  + \oint_\Sigma \left \langle \frac{\partial D}{\partial t} | dA \right \rangle \\
+	$
+\end{alignat*}
 \end{document}
