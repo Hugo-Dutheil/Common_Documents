@@ -18,7 +18,7 @@ for (auto const& x : x){
  
 for (auto const& y : y){
  double w = 5*x;
-double exponentiel = CM::exp(x)*(12/4)+1;
+double exponentiel = CM::exp(x)*(12.3/4.5)+1;
 std::cout << exponentiel << "\n";
 double z = exponentiel-y;
 std::cout << (z) << "\n";

@@ -31,7 +31,7 @@ std::string evaluationString (std::string const& iterator, size_t iterations, st
 
 
 int main(int argc, char* argv[]){
-    std::string CFILE =  std::string(OUTPUT_FILE) + std::string(CFILE_SUFFIX);
+    std::string CFILE =  std::string(OUTPUT_FILE) + std::string(CFILE_EXTENSION);
     std::string contents;
     std::ifstream input(argv[1], std::ios::in);
     std::stringstream contents_stream;
@@ -42,6 +42,10 @@ int main(int argc, char* argv[]){
     std::vector<Token> tokens = lexer.tokenize();
     std::vector<std::string> variables = lexer.getVarList();
 
+    std::ofstream INFO_FILE;
+    INFO_FILE = std::ofstream("INFO_FILE.info");
+    INFO_FILE << "INFORMATION FILE\n";
+
     std::ofstream outputfileC;
     outputfileC = std::ofstream(CFILE);
     outputfileC.precision(15);
@@ -51,7 +55,7 @@ int main(int argc, char* argv[]){
     Parser parser (tokens);
     std::vector<std::pair<std::string, std::array<double, 2>>> varRanges = parser.getRange();
     for (int i (0); i < variables.size(); ++i){
-        outputfileC << "std::ofstream ofs_" + variables.at(i)+"("<< "\""<< variables.at(i) + "_" + std::string(RESULT_FILE)<< "\"" << ");\nofs_" +variables.at(i) + ".precision(15);\n\n";
+        outputfileC << "std::ofstream ofs_" + variables.at(i)+"(\""<< variables.at(i) + "_" + std::string(RESULT_FILE)<< "\"" << ");\nofs_" +variables.at(i) + ".precision(15);\n\n";
     }
 
     outputfileC << parser.writeRangeVars();

@@ -157,7 +157,7 @@ private:
                 if(parCounter > 0) buffer.push_back(consume());
             } while (peek().has_value() && parCounter > 0);
             expect(TokenType::Rspar); // check that it exists with the parCounter being reached at 0 and not because we ran out of tokens
-
+            writeGraphing(parse_expr(buffer));
         }
     }
 

@@ -4,6 +4,7 @@
 #include "tokenization.hpp"
 #include "TokensToFunc.hpp"
 #include "constants.hpp"
+#include <algorithm>
 #include <cstdlib>
 #include <iostream>
 #include <memory>
@@ -13,6 +14,8 @@
 #include <utility>
 #include <vector>
 #include <span>
+
+static unsigned int graphsMade = 0;
 
 std::string tokenToC (Token const& token){
 
@@ -73,6 +76,12 @@ std::string declareVar (std::string const& identifier, std::unique_ptr<TokenNode
    return "double " + identifier + " = " + nodesToC(root.get()) + ";\n";
 }
 
-std::string printValue (std::unique_ptr<TokenNode> toPrint){
+std::string printValue (std::unique_ptr<TokenNode> const toPrint){
     return "std::cout << " + nodesToC(toPrint.get()) + " << \"\\n\";\n";
+}
+
+std::string writeGraphing(std::unique_ptr<TokenNode> const root){
+    graphsMade+=1;
+    std::string str ("\nstd::ofstream_" + std::to_string(graphsMade) + "(\"graphing_"+ std::to_string(graphsMade) + ".txt\");\n");
+
 }

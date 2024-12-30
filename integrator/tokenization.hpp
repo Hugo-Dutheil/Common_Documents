@@ -128,8 +128,11 @@ public:
                 }
             }
             else if(std::isdigit(peek().value())) {
+                bool foundDecimal = false;
                 buffer.push_back(consume());
-                while(peek().has_value() && std::isdigit(peek().value())){
+                while(peek().has_value() && std::isdigit(peek().value()) || peek().value() == '.'){
+                    if(peek().value() == '.' && foundDecimal) {std::cerr << "Error : second '.' found in number\n"; exit(EXIT_FAILURE);}
+                    if(peek().value() == '.') foundDecimal=true;
                     buffer.push_back(consume());
                 }
                 std::cout << "New number added! " << m_index << std::endl;
