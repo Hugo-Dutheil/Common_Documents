@@ -46,6 +46,7 @@ private:
     std::string outputString;
     std::vector<std::pair<std::string, std::array<double, 2>>> varRanges;
     std::string rangeDeclarationStr;
+    std::string headStr;
 
     [[nodiscard]] inline std::optional<Token> peek(size_t ahead = 0) const {
         if(m_index+ahead >= currentExpr->tokenList.size()){return{};}
@@ -231,6 +232,11 @@ public:
             auto root3 = createNodeFromOp(tokens, {TokenType::fact});
             if(root3.has_value()){return std::move(*root3);}
 
+            if(!root1.has_value() && !root2.has_value() && !root3.has_value()){
+                std::cerr << "Error : Something went wrong while parsing, two adjacent tokens aren't seperated by an operator\n";
+                exit(EXIT_FAILURE);
+            }
+
         } else {std::cout << "Tokens is size 1, filling in the node\n"; }
         return std::make_unique<TokenNode>(tokens[0]); //place Holder
     }
@@ -350,17 +356,21 @@ public:
         return  token==TokenType::log || token==TokenType::exp;
     }
 
-    std::string writeInCfile(){
+    std::string writeInCfile() const {
         //applying on the currentExpression
         //get each node of the parse tree of the expression from left to right bottom to top
         return outputString;
+    }
+
+    std::string writeHead() const {
+        return headStr;
     }
 
     std::vector<std::pair<std::string, std::array<double, 2>>> getRange() const {
         return varRanges;
     }
 
-    bool isARangeVar(std::string const& ident){
+    bool isARangeVar(std::string const& ident)const{
         for(auto const& var : varRanges){
             if(ident == var.first) return true;
         }

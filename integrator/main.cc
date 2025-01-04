@@ -42,30 +42,35 @@ int main(int argc, char* argv[]){
     std::vector<Token> tokens = lexer.tokenize();
     std::vector<std::string> variables = lexer.getVarList();
 
+    std::string initialization;
+    std::string head;
+    std::string loops;
+    std::string tail;
+
     std::ofstream INFO_FILE;
     INFO_FILE = std::ofstream("INFO_FILE.info");
-    INFO_FILE << "INFORMATION FILE\n";
+    INFO_FILE << "% INFORMATION FILE\n";
 
     std::ofstream outputfileC;
     outputfileC = std::ofstream(CFILE);
     outputfileC.precision(15);
-    outputfileC << "#include \"customMath.hpp\"\n#include<cmath>\n#include<iostream>\n#include<fstream>\n#include<array>\n\n"<<
-    "int main () {\n";
+    initialization += "#include \"customMath.hpp\"\n#include<cmath>\n#include<iostream>\n#include<fstream>\n#include<array>\n\nint main () {\n";
 
     Parser parser (tokens);
     std::vector<std::pair<std::string, std::array<double, 2>>> varRanges = parser.getRange();
     for (int i (0); i < variables.size(); ++i){
-        outputfileC << "std::ofstream ofs_" + variables.at(i)+"(\""<< variables.at(i) + "_" + std::string(RESULT_FILE)<< "\"" << ");\nofs_" +variables.at(i) + ".precision(15);\n\n";
+        head += "std::ofstream ofs_" + variables.at(i)+"(\"" + variables.at(i) + "_" + std::string(RESULT_FILE) + "\"" + ");\nofs_" +variables.at(i) + ".precision(15);\n\n";
     }
 
-    outputfileC << parser.writeRangeVars();
+    head += parser.writeRangeVars();
+
+    head += parser.writeHead();
 
     std::string toInsert = parser.writeInCfile();
 
-    outputfileC << createAloop(varRanges, toInsert);
+    loops += createAloop(varRanges, toInsert);
 
-
-    outputfileC << "\nreturn 0;\n}";
+    tail += "\nreturn 0;\n}";
 
     return EXIT_SUCCESS;
 }

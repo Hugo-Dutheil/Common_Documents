@@ -12,6 +12,7 @@
 #include <fstream>
 #include <string>
 #include <utility>
+#include <variant>
 #include <vector>
 #include <span>
 
@@ -70,6 +71,35 @@ std::string nodesToC(Node* const root){
     return str;
 }
 
+std::vector<Token> findVars(Node* const& root){
+    std::vector<Token> vars ({});
+    switch (root->getType()) {
+        case nodeType::node : std::cerr << "Error : somehow managed to create a simple node, didn't know that was possible\n"; exit(EXIT_FAILURE);
+        case nodeType::tokenNode : {
+            TokenNode* root_cast = dynamic_cast<TokenNode*>(root);
+            if(root_cast->Data().type == TokenType::variable) {
+                vars.push_back(root->Data());
+            }
+            if(root_cast->Left() != nullptr){
+                std::vector<Token> leftVars = findVars(root->Left());
+                vars.insert(vars.end(), leftVars.begin(), leftVars.end());
+            }
+            if(root_cast->Right() != nullptr){
+                std::vector<Token> rightVars = findVars(root->Right());
+                vars.insert(vars.end(), rightVars.begin(), rightVars.end());
+            }
+            break;
+        }
+        case nodeType::funcNode : {
+            FuncNode* root_cast = dynamic_cast<FuncNode*>(root);
+            findVars(root_cast->Data().expr)
+            vars.insert(vars.end(), )
+            break;
+        }
+
+    }
+}
+
 
 
 std::string declareVar (std::string const& identifier, std::unique_ptr<TokenNode> const root){
@@ -83,5 +113,5 @@ std::string printValue (std::unique_ptr<TokenNode> const toPrint){
 std::string writeGraphing(std::unique_ptr<TokenNode> const root){
     graphsMade+=1;
     std::string str ("\nstd::ofstream_" + std::to_string(graphsMade) + "(\"graphing_"+ std::to_string(graphsMade) + ".txt\");\n");
-
+    std::vector<Token> varsInExpr = findVars(root.get());
 }
