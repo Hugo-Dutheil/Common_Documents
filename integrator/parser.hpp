@@ -74,7 +74,7 @@ private:
                     auto root = std::make_unique<TokenNode>(tokens[i]);
                     std::cout << "Containing operator : " << static_cast<int>(tokens[i].type) << std::endl;
 
-                    if (i == 0 || i == tokens.size() - 1) {
+                    if ((i == 0 || i == tokens.size() - 1) && op != TokenType::sub) { // add a negative number check
                         std::cerr << "Error: operator all alone (just like you)\n";
                         std::cerr.flush();
                         exit(EXIT_FAILURE);
@@ -94,15 +94,6 @@ private:
     }
 
 
-    std::unique_ptr<TokenNode> parse(expression const parsedExpr){
-        currentExpr = new expression(parsedExpr);
-        parsePar(currentExpr->tokenList);
-        parseFunctions();
-        std::unique_ptr<TokenNode> root = parse_expr(currentExpr->tokenList);
-        delete currentExpr;
-        currentExpr = nullptr;
-        return root;
-    }
 
     size_t findRange(){
         size_t counter(0);
@@ -162,6 +153,40 @@ private:
         }
     }
 
+    void parsePower() {
+
+        std::cout << "Parsing powers " << currentExpr->tokenList.size() << std::endl;
+        std::cout.flush();
+        m_index = currentExpr->tokenList.size()-1;
+        std::cout << m_index << std::endl;
+        do{
+            if(peek().has_value() && peek().value().type == TokenType::pow){
+                std::vector<Token> expr = {currentExpr->tokenList.at(m_index-1), currentExpr->tokenList.at(m_index + 1)};
+                currentExpr->tokenList.erase(currentExpr->tokenList.begin()+ m_index -1, currentExpr->tokenList.begin()+m_index + 2);
+                currentExpr->tokenList.insert( currentExpr->tokenList.begin()+m_index -1, Token({.type = TokenType::pow, .expr = new std::vector<Token>(expr)}));
+                --m_index;
+            }
+        } while(m_index == 0 ? m_index= 0 : m_index--);
+    }
+
+
+
+    void parseFact() {
+
+        std::cout << "Parsing factorials " << currentExpr->tokenList.size() << std::endl;
+        std::cout.flush();
+        m_index = currentExpr->tokenList.size()-1;
+        std::cout << m_index << std::endl;
+        do{
+            if(peek().has_value() && peek().value().type == TokenType::fact){
+                std::vector<Token> expr = {currentExpr->tokenList.at(m_index-1)};
+                currentExpr->tokenList.erase(currentExpr->tokenList.begin()+ m_index -1, currentExpr->tokenList.begin()+m_index+1);
+                currentExpr->tokenList.insert( currentExpr->tokenList.begin()+m_index -1, Token({.type = TokenType::fact, .expr = new std::vector<Token>(expr)}));
+                --m_index;
+            }
+        } while(m_index == 0 ? m_index= 0 : m_index--);
+    }
+
 public:
 
     explicit Parser(std::vector<Token> tokens) : m_tokens(std::move(tokens)){
@@ -183,6 +208,7 @@ public:
                 currentExpr = new expression(exprs[i]);
                 parseFunctions();
                 parsePar(currentExpr->tokenList);
+
                 finalExpr.push_back(new FinalExpr(std::move(parse_expr(currentExpr->tokenList))));
                 delete currentExpr;
             }
@@ -200,6 +226,17 @@ public:
         std::cout << "Finished parsing !" << std::endl;
     }
 
+    std::unique_ptr<TokenNode> parse(expression const& parsedExpr){
+        currentExpr = new expression(parsedExpr);
+        parsePar(currentExpr->tokenList);
+        parseFunctions();
+        parseFact();
+        parsePower();
+        std::unique_ptr<TokenNode> root = parse_expr(currentExpr->tokenList);
+        delete currentExpr;
+        currentExpr = nullptr;
+        return root;
+    }
     void seperateExpr (){
         std::cout << "Seperating expression\n";
         m_index = 0;
@@ -221,23 +258,19 @@ public:
         if (tokens.size() > 1){
 
             std::cout << "Searching for + and - ...\n" ;
-            auto root1 = createNodeFromOp(tokens, {TokenType::add, TokenType::sub});
-            if(root1.has_value()){return std::move(*root1);}
-
-            std::cout << "Searching for * and / ...\n" ;
-            auto root2 = createNodeFromOp(tokens, {TokenType::mult, TokenType::div});
-            if(root2.has_value()){return std::move(*root2);}
-
-            std::cout << "Searching for ! ...\n" ;
-            auto root3 = createNodeFromOp(tokens, {TokenType::fact});
-            if(root3.has_value()){return std::move(*root3);}
-
-            if(!root1.has_value() && !root2.has_value() && !root3.has_value()){
-                std::cerr << "Error : Something went wrong while parsing, two adjacent tokens aren't seperated by an operator\n";
-                exit(EXIT_FAILURE);
+            if(auto root1 = createNodeFromOp(tokens, {TokenType::add, TokenType::sub})){
+                return std::move(*root1);
             }
 
-        } else {std::cout << "Tokens is size 1, filling in the node\n"; }
+            std::cout << "Searching for * and / ...\n" ;
+            if(auto root2 = createNodeFromOp(tokens, {TokenType::mult, TokenType::div})){
+                return std::move(*root2);
+            }
+
+            std::cerr << "Error : Something went wrong while parsing, two adjacent tokens aren't seperated by an operator\n";
+            exit(EXIT_FAILURE);
+
+        } else {std::cout << "Tokens is size 1, filling in the node\n";}
         return std::make_unique<TokenNode>(tokens[0]); //place Holder
     }
 

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "constants.hpp"
 #include <cctype>
 #include <cstddef>
 #include <cstdlib>
@@ -106,7 +107,16 @@ public:
                 } else if(buffer == "graph"){
                     tokens.push_back({.type = TokenType::graph});
                     buffer.clear();
-                }else {
+                } else if (buffer == "pi"){
+                    tokens.push_back({.type = TokenType::float_lit, .value = std::to_string(pi)});
+                    buffer.clear();
+                }  else if (buffer == "e"){
+                    tokens.push_back({.type = TokenType::float_lit, .value = std::to_string(e)});
+                    buffer.clear();
+                }  else if (buffer == "inf"){
+                    tokens.push_back({.type = TokenType::float_lit, .value = std::to_string(EHN)});
+                    buffer.clear();
+                } else {
                     for (auto const& variable : variableList){
                         if (buffer == variable.first) {
                             tokens.push_back({.type = TokenType::variable, .value = buffer});

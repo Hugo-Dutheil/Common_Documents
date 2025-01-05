@@ -24,12 +24,13 @@ std::string tokenToC (Token const& token){
 
         case TokenType::exp : {
             Parser parser ({});
-            return "CM::exp(" + nodesToC((parser.parse_expr(std::span<Token>(token.getExpr_or().data(), token.getExpr_or().size()))).get()) + ")";
+            return "CM::exp(" + nodesToC((parser.parse(expression(std::vector<Token>(token.getExpr_or())))).get()) + ")";
         }
 
         case TokenType::expr : {
             Parser parser ({});
-            return "(" + nodesToC((parser.parse_expr(std::span<Token>(token.getExpr_or().data(), token.getExpr_or().size()))).get()) + ")";
+            return "("         + nodesToC((parser.parse(expression(std::vector<Token>(token.getExpr_or())))).get()) + ")";
+
         }
         case TokenType::float_lit : return token.value_or();
 
@@ -42,10 +43,12 @@ std::string tokenToC (Token const& token){
         case TokenType::sub : return "-";
         case TokenType::mult : return "*";
         case TokenType::div : return "/";
-        case TokenType::pow : return "^";
+        case TokenType::pow : return "pow(" + *(token.getExpr_or().at(0).value) + ", " + *(token.getExpr_or().at(1).value) + ")";
 
-        case TokenType::fact : return "!";
-
+        case TokenType::fact : {
+            Parser parser({});
+            return "CM::fact(" + nodesToC((parser.parse(expression(std::vector<Token>(token.getExpr_or())))).get()) + ")";
+        }
         case TokenType::variable : return token.value_or();
 
         case TokenType::Let : return "double ";
@@ -91,11 +94,12 @@ std::vector<Token> findVars(Node* const& root){
             break;
         }
         case nodeType::funcNode : {
-            FuncNode* root_cast = dynamic_cast<FuncNode*>(root);
-            findVars(root_cast->Data().expr)
-            vars.insert(vars.end(), )
-            break;
+    //        FuncNode* root_cast = dynamic_cast<FuncNode*>(root);
+    //        findVars(root_cast->Data().expr)
+    //        vars.insert(vars.end(), )
+    //        break;
         }
+        default : std::cerr << "You messed reaaaaaaaal bad broski\n"; exit(EXIT_FAILURE);
 
     }
 }

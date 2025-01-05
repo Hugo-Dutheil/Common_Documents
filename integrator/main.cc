@@ -72,5 +72,7 @@ int main(int argc, char* argv[]){
 
     tail += "\nreturn 0;\n}";
 
+    outputfileC << initialization << head << loops << tail;
+
     return EXIT_SUCCESS;
 }
