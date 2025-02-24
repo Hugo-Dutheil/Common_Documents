@@ -1,6 +1,7 @@
 \documentclass{article}
 \usepackage{graphicx} % Required for inserting images
 \usepackage{amsmath}
+\usepackage[a4paper, margin=1in]{geometry}
 \begin{document}
 \title{Cheat sheet electromag fluide}
 \author{hugo.dutheildelarochere}
@@ -15,6 +16,10 @@
 \end{equation}
 \begin{equation}
 	\oint_S f d\vec{s} = \int_V \Vec \nabla f dV
+\end{equation}
+\subsection{Loi d'Ampere}
+\begin{equation}
+    \oint_\gamma \Vec B \cdot d\vec l = \mu_0 I_{\in \gamma}
 \end{equation}
 \subsection{Théorème de Stokes}
 \begin{equation}
@@ -43,7 +48,7 @@ Steady Flow $\equiv \frac{\partial v(x,t)}{\partial t} = 0$, incompressible $\eq
 \end{equation}
 \subsection{Navier-Stokes}
 \begin{align}
-	-\nabla P + \rho \vec{g} + \eta\nabla^2\vec{v}                                                             & = \rho\frac{d\vec{v}}{dt}                                                                          \\
+	-\nabla P + \rho \vec{g} + \eta\nabla^2\vec{v}+(\eta + \eta^*)\nabla(\Vec\nabla\cdot\Vec v)                                                          & = \rho\frac{d\vec{v}}{dt}                                                                          \\
 	\rho \left( \frac{\partial \Vec v}{\partial t} + \Vec \Omega \times \Vec v + \frac{1}{2}\nabla v^2 \right) & = -\nabla P -\rho\nabla\phi + \eta\nabla^2\Vec v + (\eta + \eta^*)\nabla(\Vec \nabla \cdot \Vec v)
 \end{align}
 \subsection{Equation d'Euler pour fluides parfaits}
@@ -89,7 +94,7 @@ De manière générale :
 	\item Force de pesanteur par unité de volume: $\vec{f}_{ext} = \rho \vec{g}$
 	\item Fluide incompressible: $\rho = const$
 	\item Equilibre statique: $-\nabla P + \rho \vec{g} = 0$
-	\item Supposons: $\vec{g} = const = -g \vec{e}_z$T
+	\item Supposons: $\vec{g} = const = -g \vec{e}_z$
 \end{itemize}
 \begin{align*}
 	           & \implies \rho g \vec{e}_z = \nabla(\rho g z)                            \\
@@ -100,6 +105,17 @@ De manière générale :
 On en déduit que la pression subit par un point ne dépend que de la hauteur de la colonne de fluide \textbf{S' IL EST INCOMPRESSIBLE}.
 \section{Electro-Magnétisme}
 \subsection{Champs éléctrique}
+\title{\textbf{Energie Electrique}}
+\begin{equation}
+    q\phi = \frac{1}{2}mv^2
+\end{equation}
+La courbure d'une particule de masse m allant à vitesse v dans un champs magnétique perpendictulaire suit la relation :
+\begin{equation}
+    qBv = \frac{mv^2}{r}
+\end{equation}
+\begin{equation*}
+    I = \dot Q
+\end{equation*}
 \title{Coulomb} :
 \begin{align}
 	\Vec F          & = \frac{1}{4\pi\epsilon_0}\frac{q_1 q_2 \^r}{r^2}                                                                  \\
@@ -107,7 +123,13 @@ On en déduit que la pression subit par un point ne dépend que de la hauteur de
 \end{align} \\
 \title{\textbf{Charges virtuelles}}\\
 Dans le cas où il y a une surface neutre, on peut modéliser la paroi neutre comme la présence de charges imaginaires qui contre-balance
-la charge du système comme un miroir.
+la charge du système comme un miroir. \\ \\
+\noindent
+Le champs eléctrique créé par un rayon de $n_e$ electron est donnée par :
+
+\begin{equation}
+    \Vec E = -\frac{n_e e}{2\epsilon_0} r \Vec e_r
+\end{equation}
 
 \subsection{Dipôles éléctriques}
 Le dipôle associé à des particules est :
@@ -116,7 +138,7 @@ Le dipôle associé à des particules est :
 \end{equation}
 Le champs electrique dû à un dipôle :
 \begin{equation}
-	\Vec E(\Vec r) = \frac{3}{4}\frac{\langle \vec p | {\hat R} \rangle |\hat R \rangle - \Vec p}{\pi \epsilon_0 R^3}
+	\Vec E(\Vec r) = \frac{3}{4}\frac{\langle \vec p | {\hat R} \rangle |\hat R \rangle - | p\rangle}{\pi \epsilon_0 R^3}
 \end{equation}
 
 Le moment appliqué par un champs electrique $\vec{E}$: \\
@@ -132,12 +154,21 @@ Tension induite et energie associée par une capacité :
 \begin{equation}
 	V = \frac{Q}{C}, \hspace{2em} U = -\langle \Vec p | \Vec E \rangle
 \end{equation}
+Le courant induit par le chargement d'une capacité :
+\begin{equation}
+    I_c = C\frac{d \phi_c}{dt}
+\end{equation}
+avec $\phi_c$ qui peut être trouvé à travers Kirchoff \\
 
 \section{Magnetism}
 
 \title{Biot-Savart}
 \begin{equation}
 	\vec{dB} = \frac{\mu_0 I \vec{dl} \times \vec{\hat r}}{4 \pi r^2}
+\end{equation}
+Lorsqu'on travaille sur une sphère, cela peut être ré-écrit comme :
+\begin{equation}
+    B = \int \frac{\mu_0 I R \sin(\theta)}{4\pi ||r - r'||^3} d\phi d\theta
 \end{equation}
 Pour le flux à travers une surface :
 \begin{equation}
@@ -163,7 +194,7 @@ Si en plus l'objet est en mouvement :
 	\vec{F} = I (\vec{L} \times \vec B ) + I (\vec v \times \vec L \times \vec B)
 \end{equation}
 Donc cette seconde composant n'entre qu'en jeu seulement si la vitesse de déplacement est perpendiculaire au champs magnétique
-et à la longeur de la bar. et ceci n'est que valide pour un barreau mince. \\
+et à la longeur de la bar. et ceci n'est que valide pour un barreau mince. \\ \\
 \noindent
 La tension généré par une inductance :
 \begin{equation*}
@@ -181,13 +212,67 @@ $$
 En supposant 2 sources de courant, l'inductance mutuel est :
 
 \begin{equation}
-	M_{ij} =  \frac{\phi_i}{I_j}, \hspace{2em} \phi_i = \sum_{k \neq i} \iint_\Sigma \langle B_k | dS \rangle
+	M_{ij} =  \frac{\phi_{ij}}{I_j}, \hspace{2em} \phi_{ij} = \iint_{\Sigma,i} \langle B_j | dS \rangle
 \end{equation}
 
 Ce qui permer de calculé le flux induit :
 \begin{equation}
 	\Phi_{ind, i} = -\frac{\partial \phi_i}{\partial t} = - \sum_{k\neq i} M_{ik}\frac{\partial I_k}{\partial t}
 \end{equation}
+
+\title{\textbf{ratio gyroscopique}}
+Le ratio gyroscopique $\gamma$ est :
+
+\begin{equation*}
+    \gamma = \frac{e\cdot g}{2 m_e}, \hspace{2em} g \in \{1\text{($\bar e$ round atom)}; 2\text{(free $\bar e$)} \}
+\end{equation*}
+
+La frequence de procession d'un dipôle magnetic dans un champs magnetique B peut donc être trouver selon :
+\begin{equation}
+    \nu = \frac{\gamma}{2\pi}B
+\end{equation}
+
+\title{\textbf{Différent type de matériaux}}
+
+\begin{align*}
+&\mathbf{M} = \chi \mathbf{H} \\
+& \mathbf{B} =  \mu_0(\mathbf{H} + \mathbf{M}) = \mu_0(1 + \chi)\mathbf{H} = \mu \mathbf H
+\end{align*}
+where:
+\begin{itemize}
+    \item \(\mathbf{M}\) is the magnetization vector (magnetic moment per unit volume),
+    \item \(\chi\) is the magnetic susceptibility,
+    \item \(\mathbf{H}\) is the applied magnetic field vector.
+\end{itemize}
+
+\begin{table}[h!]
+\centering
+\begin{tabular}{|c|p{5cm}|p{5cm}|p{3cm}|}
+\hline
+\textbf{Material Type} & \textbf{Behavior in Magnetic Field}                 & \textbf{Magnetic Susceptibility (\(\chi\))} & \textbf{Magnetization Formula (\(\mathbf{M}\))} \\ \hline
+\textbf{Ferromagnetic} &
+Strong attraction; high permeability; retains magnetization (hysteresis) &
+\(\chi > 1\) (very large positive) &
+\(\mathbf{M} = \chi \mathbf{H}\) with \(\chi \gg 1\) \\ \hline
+
+\textbf{Diamagnetic} &
+Weak repulsion; no residual magnetization &
+\(\chi < 0\) (very small negative) &
+\(\mathbf{M} = \chi \mathbf{H}\) with \(\chi \approx -10^{-6}\) \\ \hline
+
+
+\textbf{Paramagnetic} &
+Weak attraction; no residual magnetization. &
+\(0 < \chi < 1\) (small positive) &
+\(\mathbf{M} = \chi \mathbf{H}\) with \(\chi \approx 10^{-3}\) \\ \hline
+
+\textbf{Mu-Metal} &
+Strong attraction; high permeability; does not retain magnetization &
+\(\chi > 1\) (engineered for high values) &
+\(\mathbf{M} = \chi \mathbf{H}\) with optimized \(\chi\) \\ \hline
+\end{tabular}
+\caption{Comparison of ferromagnetic, diamagnetic, and mu-metal materials in magnetic fields.}
+\end{table}
 
 \newpage
 \subsection{Loi de Maxewell}
@@ -209,6 +294,6 @@ Ce qui permer de calculé le flux induit :
 	 & \oint_\gamma \langle E | ds \rangle &  & = -\frac{\partial \Phi_B}{\partial t},                         &  &                                     &  &                                                                                     \\
 	 & \oint_\Sigma \langle B | dA \rangle &  & = 0,                                                           &  &                                     &  &                                                                                     \\
 	 & \oint_\gamma \langle B | ds \rangle &  & = \mu_0 I + \mu_0\epsilon_0\frac{\partial \Phi_E}{\partial t}, &  & \oint_\gamma \langle H | ds \rangle &  & = I  + \oint_\Sigma \left \langle \frac{\partial D}{\partial t} | dA \right \rangle \\
-	$
 \end{alignat*}
+
 \end{document}

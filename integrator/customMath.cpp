@@ -7,6 +7,7 @@
 #include <vector>
 #include "customMath.hpp"
 
+namespace  CM {
 long unsigned int fact(unsigned int const& x){
     long unsigned int res = 1;
     if (x == 0) return 1;
@@ -50,18 +51,18 @@ double risingFact(double const& a, double const& n){
     }
     return res;
 }
-
+}
 
     hyperGeo::hyperGeo(std::variant<double, std::string> const& ident, double const& prefact, std::vector<double> const& top_, std::vector<double> const& bot_)
     : prefactor(prefact), top(top_), bot(bot_) {}
 
     void hyperGeo::applyDeriv (){
         for (size_t i(0); i < top.size(); i++){
-            prefactor *= risingFact(top.at(i), ordreDeriv);
+            prefactor *= CM::risingFact(top.at(i), ordreDeriv);
             top.at(i) += ordreDeriv;
         }
         for (size_t i(0); i < bot.size(); ++i){
-            prefactor /= risingFact(bot.at(i), ordreDeriv);
+            prefactor /= CM::risingFact(bot.at(i), ordreDeriv);
             bot.at(i) += ordreDeriv;
         }
     }
@@ -74,13 +75,13 @@ double risingFact(double const& a, double const& n){
             std::cout << "iteration " << n <<" " << res <<  std::endl;
             double interRes = 1.;
             for(auto const& coef : top){
-                interRes *= risingFact(coef, n);
+                interRes *= CM::risingFact(coef, n);
             }
             for (auto const& coef : bot){
-                interRes /= risingFact(coef, n);
+                interRes /= CM::risingFact(coef, n);
             }
             interRes *= pow(x, n);
-            interRes /= fact(n);
+            interRes /= CM::fact(n);
             res += interRes;
             ++n;
         }

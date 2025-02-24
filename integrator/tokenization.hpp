@@ -33,7 +33,21 @@ struct Token {
         }
         std::cerr << "Error : Trying to retrieve non-existant expression\n";
         exit(EXIT_FAILURE);
-    }
+        }
+
+        [[nodiscard]] bool operator==(Token const& other) const {
+            if (expr.has_value() && other.expr.has_value()) {
+                return this->type == other.type && this->value_or()==other.value_or() && this->getExpr_or()==other.getExpr_or();
+            }
+            if(expr.has_value() ^ other.expr.has_value()){
+                return false;
+            }
+            return this->type == other.type && this->value_or()==other.value_or();
+        }
+
+        [[nodiscard]] inline bool operator<(Token const& other) const {
+            return this->type < other.type;
+        }
 };
 
 class Tokenizer {

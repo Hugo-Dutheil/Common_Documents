@@ -5,6 +5,7 @@
 #include "TokensToFunc.hpp"
 #include "constants.hpp"
 #include <algorithm>
+#include <cstddef>
 #include <cstdlib>
 #include <iostream>
 #include <memory>
@@ -102,6 +103,15 @@ std::vector<Token> findVars(Node* const& root){
         default : std::cerr << "You messed reaaaaaaaal bad broski\n"; exit(EXIT_FAILURE);
 
     }
+    if(root->Left() != nullptr){
+        std::vector<Token> leftVars = (findVars(root->Left()));
+        vars.insert(vars.end(), leftVars.begin(), leftVars.end());
+    }
+    if(root->Right() != nullptr){
+        std::vector<Token> rightVars = (findVars(root->Right()));
+        vars.insert(vars.end(), rightVars.begin(), rightVars.end());
+    }
+    return vars;
 }
 
 
@@ -114,8 +124,22 @@ std::string printValue (std::unique_ptr<TokenNode> const toPrint){
     return "std::cout << " + nodesToC(toPrint.get()) + " << \"\\n\";\n";
 }
 
-std::string writeGraphing(std::unique_ptr<TokenNode> const root){
+std::string writeGraphing(std::unique_ptr<TokenNode> const root, std::vector<std::pair<std::string, std::array<double, 2>>> const& validVariables){
     graphsMade+=1;
     std::string str ("\nstd::ofstream_" + std::to_string(graphsMade) + "(\"graphing_"+ std::to_string(graphsMade) + ".txt\");\n");
     std::vector<Token> varsInExpr = findVars(root.get());
+    sort( varsInExpr.begin(), varsInExpr.end() );
+    varsInExpr.erase( unique( varsInExpr.begin(), varsInExpr.end() ), varsInExpr.end() );
+
+    std::vector<std::string> varValidNames;
+    for(const auto & var : validVariables){
+        varValidNames.push_back(var.first);
+    }
+    std::vector<std::pair<std::string, std::array<double, 2>>> usedVars;
+    for(const auto & var : varsInExpr){
+        if(auto testedvar = std::find(varValidNames.begin(), varValidNames.end(), *var.value) != std::end(varValidNames)){
+            usedVars.push_back(validVariables.at(testedvar));
+        }
+    }
+
 }
