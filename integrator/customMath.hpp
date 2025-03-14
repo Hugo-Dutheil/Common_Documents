@@ -7,7 +7,7 @@
 #include "constants.hpp"
 
 namespace CM {
-    long unsigned int fact(unsigned int const& x);
+    long unsigned int fact_int(unsigned int const& x);
     double fact(double const& x);
     double fallingFact(double const& a, double const& n);
     double risingFact(double const& a, double const& n);

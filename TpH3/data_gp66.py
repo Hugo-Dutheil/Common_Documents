@@ -106,10 +106,10 @@ q0 = 6.*np.pi*eta*r0*(v1+v2)*d/V
 q0 = np.sort(q0)*1e18
 r = np.sqrt(r0**2 + A**2 /4.)- (A/2.)
 q = q0/((1.+(A/r))**1.5)
-
+q = np.sort(q)
 charge, q_n = plt.subplots(constrained_layout=True)
 q_n.set_xlabel(f'Drop number')
-q_n.set_ylabel(r'$|q_0|$ [aC]')
+q_n.set_ylabel(r'$|q|$ [aC]')
 q_n.scatter(np.arange(1,31), q, marker='+', s= 70)
 total_x_range = 30
 q_n.axhline(y=float(np.mean(q[:7])), xmin=(0)/total_x_range, xmax=(8)/total_x_range, c='r', linestyle='--', label=f'{np.round(np.mean(q[:7]),2)}')
@@ -128,7 +128,7 @@ q_e_ratio = q*1e-18 / e
 
 # Plot histogram
 plt.figure(figsize=(8, 5))
-plt.hist(q_e_ratio, bins=20, edgecolor='black', alpha=0.75)
+plt.hist(q_e_ratio, bins=10, edgecolor='black', alpha=0.75)
 
 # Labels and title
 plt.xlabel(r'$|q/e|$')
@@ -142,37 +142,36 @@ v3=0.001/t_monte_tension
 
 r0 = np.sqrt(9.*eta*v3/(2.*delta_rho*g))
 r = np.sqrt(r0**2 + A**2 /4.)- (A/2.)
-q0_wallah = q_wallah*(1.+A/r)**1.5
+q0_wallah = q_wallah*((1.+A/r)**1.5)
 print(len(v3))
-v4= ((np.ones_like(v3))*q0_wallah*(tensions/(6.*np.pi*r0*d))) - v3
+v4= ((np.ones_like(v3))*q0_wallah*(tensions/(6.*np.pi*r0*d*eta))) - v3
 print("v4 = ", v4)
+v4 = np.array([-3.25165709e-04, -2.67348769e-04, -1.56506001e-04, -7.72054402e-05, -2.94003336e-05,  4.97000554e-05])
 print(v2)
-#qv0 = 6.*np.pi*eta*r0*(v3+v4)*d/tensions
-#qv0 = np.sort(qv0)*1e18
-#qv = qv0/(1.+(A/r))**1.5
-"""
-plt.figure(figsize=(8, 5))
-plt.errorbar(V, qv, yerr=1, fmt='o', capsize=5, capthick=1, elinewidth=1, color='b', label='Charge data')
-
-# Labels and title
-plt.xlabel('Voltage (V)')
-plt.ylabel(r'Charge $q_v$ (C)')
-plt.title('Charge vs Voltage with Error Bars')
-
-# Grid and legend
-plt.grid(True, linestyle='--', alpha=0.6)
-plt.legend()
-
-"""
+qv0 = 6.*np.pi*eta*r0*(v3+v4)*d/tensions
+print(f'comparaison q0', qv0, q0_wallah)
+qv = qv0/((1.+(A/r))**1.5)
+print(f'qv = ', qv)
+r0 =  np.sqrt(9.*eta*np.abs(v4)/(2.*delta_rho*g))
+r = np.sqrt(r0**2 + A**2 /4.)- (A/2.)
+q_V_mean = np.round(np.mean(qv)*1e19,2)*1e-19
+charge, q_V = plt.subplots(constrained_layout=True)
+q_V.set_xlabel(f'U [V]')
+q_V.set_ylabel(r'$|q_0|$ [aC]')
+q_V.errorbar(tensions, qv, xerr=2, yerr=1.2e-19, marker='+', capsize=5)
+q_V.axhline(y=q_V_mean, c='k', linestyle='--', label=f'mean = {q_V_mean}')
+q_V.grid()
+q_V.legend()
+print(f'q_mean = ', np.mean(qv))
 deltas = [np.abs(float(np.mean(q[:7]))-float(np.mean(q[7:15]))), np.abs(float(np.mean(q[7:15]))-float(np.mean(q[15:24]))), np.abs(float(np.mean(q[15:24]))- float(np.mean(q[24:28])))]
 mean_step = float(np.mean(deltas))
 
 print( "MEAN STEP : ", mean_step)
 e_exp = np.mean(deltas)
-q_e_ratio_exp = q*1e-18 / e_exp
+q_e_ratio_exp = q / e_exp
 
 plt.figure(figsize=(8, 5))
-plt.hist(q_e_ratio_exp, bins=20, edgecolor='black', alpha=0.75)
+plt.hist(q_e_ratio_exp, bins=10, edgecolor='black', alpha=0.75)
 
 # Labels and title
 plt.xlabel(r'$|q/e_{exp}|$')
@@ -180,3 +179,4 @@ plt.ylabel('Number of Drops')
 # Grid for readability
 plt.grid(axis='y', linestyle='--', alpha=0.7)
 plt.show()
+print('rayon theorique = ', r)

@@ -63,7 +63,7 @@ private:
         exit(EXIT_FAILURE);
     }
 
-    std::optional<std::unique_ptr<TokenNode>> createNodeFromOp (std::span<Token> const tokens, std::vector<TokenType> const& operators) const{
+    [[nodiscard]]  std::optional<std::unique_ptr<TokenNode>> createNodeFromOp (std::span<Token> const tokens, std::vector<TokenType> const& operators) const{
         size_t i = 0;
         std::cout << "Tokens size = " << tokens.size() << std::endl;
         while (i < tokens.size()) { // here I m reading through peek but peek is looking at the current expression and not the subspan, need to replace all the peek by manual .at() checks

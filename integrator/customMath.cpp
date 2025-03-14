@@ -8,7 +8,7 @@
 #include "customMath.hpp"
 
 namespace  CM {
-long unsigned int fact(unsigned int const& x){
+long unsigned int fact_int(unsigned int const& x){
     long unsigned int res = 1;
     if (x == 0) return 1;
     for (int i(1); i <= x; ++i) {
@@ -23,7 +23,7 @@ double fact(double const& x){
         std::cerr << "Error : evaluating Gamma function at asymptote : " << x- ceil(x) << std::endl;
     }
     if(x > 1-epsilon && x < 1+epsilon ) return 1.;
-    double res = fact(static_cast<unsigned int>(floor(x)));
+    double res = fact_int(static_cast<unsigned int>(floor(x)));
     double xLeft = x -floor(x);
     std::cout << "x left = " << xLeft << std::endl;
     if(xLeft == 0) return res;

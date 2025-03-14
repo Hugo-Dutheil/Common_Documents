@@ -67,12 +67,16 @@ int main(int argc, char* argv[]){
     head += parser.writeHead();
 
     std::string toInsert = parser.writeInCfile();
-
-    loops += createAloop(varRanges, toInsert);
-
+    if(!varRanges.empty()){
+        loops += createAloop(varRanges, toInsert);
+    } else {
+        loops += toInsert;
+    }
     tail += "\nreturn 0;\n}";
 
     outputfileC << initialization << head << loops << tail;
-
+    for (auto const& var : varRanges){
+      INFO_FILE << var.first << ", " << var.second[0] << ", " << var.second[1] << std::endl;
+    }
     return EXIT_SUCCESS;
 }
