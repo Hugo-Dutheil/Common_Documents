@@ -72,7 +72,7 @@ private:
 
 public:
 
-    [[nodiscard]] inline std::vector<std::string> getVarList () const{
+    [[nodiscard]] inline std::vector<std::string> getParamList () const{
         std::vector<std::string> strVec;
         for(auto var : variableList){
             if(var.second){

@@ -9,4 +9,4 @@ constexpr int Npoints = 50; //number of points to evaluate within a range
 constexpr char OUTPUT_FILE[] = "outputFile";
 constexpr char CFILE_EXTENSION[] = ".cc";
 constexpr char PYFILE_EXTENSION[] = ".py";
-constexpr char RESULT_FILE[] = "results.txt";
+constexpr char RESULT_FILE[] = "_results.OUT";

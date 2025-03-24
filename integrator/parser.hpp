@@ -336,7 +336,7 @@ public:
         m_index = 0;
         if (peek().has_value() && peek().value().type == TokenType::Let){
             consume(); //consume the 'Let'
-            std::string name = expect(TokenType::variable).value_or();
+            std::string name = expect(TokenType::variable).value_or(); //get identifier
             expect(TokenType::equal);
             std::vector<Token> val;
             while(peek().has_value()){
@@ -344,6 +344,8 @@ public:
             }
             delete currentExpr;
             outputString += declareVar(name, parse(expression(val)));
+            varList.push_back(var(name, findDependencies(val)));
+
         } else {std::cout << "not a declaration, moving on\n";}
     }
 
@@ -413,4 +415,17 @@ public:
     [[nodiscard]] std::string writeRangeVars () const{
         return rangeDeclarationStr;
     }
+    inline std::vector<var> getVarList () const {
+      return varList;
+    }
+
+    std::vector<std::string> findDependencies (std::vector<Token> const& tokenList) const{
+      std::vector<std::string> depens = {};
+      for (Token const& token : tokenList){
+        if (token.type == TokenType::variable){
+          depens.push_back(token.value_or()); 
+        }
+      }
+    return depens;
+  } 
 };

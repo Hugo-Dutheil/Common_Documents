@@ -23,4 +23,6 @@ std::vector y = {....}
 
 []
 
-
+trouverLeMax (lesParam, lesVariables){
+    -> occurenceMax
+}

@@ -94,13 +94,9 @@ std::vector<Token> findVars(Node* const& root){
             }
             break;
         }
-        case nodeType::funcNode : {
-    //        FuncNode* root_cast = dynamic_cast<FuncNode*>(root);
-    //        findVars(root_cast->Data().expr)
-    //        vars.insert(vars.end(), )
-    //        break;
-        }
-        default : std::cerr << "You messed reaaaaaaaal bad broski\n"; exit(EXIT_FAILURE);
+        case nodeType::funcNode :
+
+        default : std::cerr << "You messed up reaaaaaaaal bad broski\n"; exit(EXIT_FAILURE);
 
     }
     if(root->Left() != nullptr){

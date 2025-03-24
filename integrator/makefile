@@ -10,9 +10,10 @@ CXXFLAGS = -std=c++23  # C++11, ou autre suivant vos préférences
 CXXFLAGS += -g                  # pour debugger
 CXXFLAGS += -O2                 # pour optimiser la vitesse
 
-binaries=main
+main_binaries=main
+output_binaries=outputFile
 
-all: clean $(binaries)
+all: $(main_binaries)
 
 customMath.o: customMath.cpp customMath.hpp constants.hpp
 
@@ -28,4 +29,5 @@ outputFile: outputFile.o customMath.o
 
 .PHONY: clean
 clean:
-	rm -f $(binaries) *.o
+	rm -f $(main_binaries) *.o
+	rm -f $(output_binaries) *.o
