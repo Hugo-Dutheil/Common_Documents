@@ -3,5 +3,5 @@ z,0,10
 test,12,50
 % VARIABLES
 x
-w,z
+w,z,x
 exponentiel,x

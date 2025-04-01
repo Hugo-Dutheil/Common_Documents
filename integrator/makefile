@@ -15,13 +15,15 @@ output_binaries=outputFile
 
 all: $(main_binaries)
 
+customVector.o: customVector.cc customVector.hpp constants.hpp
+
 customMath.o: customMath.cpp customMath.hpp constants.hpp
 
 tokenToC.o: tokenToC.cpp tokenToC.hpp node.hpp tokenization.hpp TokensToFunc.hpp constants.hpp parser.hpp
 
 main.o: main.cc tokenization.hpp parser.hpp constants.hpp
 
-main: main.o tokenToC.o customMath.o
+main: main.o tokenToC.o customMath.o customVector.o
 
 outputFile.o: outputFile.cc customMath.hpp
 

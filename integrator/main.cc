@@ -11,9 +11,9 @@
 #include "constants.hpp"
 
 void writeInfoFile(std::ofstream& INFO_FILE,
-                   std::vector<std::pair<std::string, std::array<double, 2>>> const& varRanges,
+                   std::vector<std::pair<std::string, std::array<double, 2>>> const& paramRanges,
                    std::vector<var> const& varList){
-    for (auto const& var : varRanges){
+    for (auto const& var : paramRanges){
       INFO_FILE << var.first << "," << var.second[0] << "," << var.second[1] << std::endl;
     }
     INFO_FILE << "% VARIABLES\n";
@@ -25,12 +25,12 @@ void writeInfoFile(std::ofstream& INFO_FILE,
         INFO_FILE << '\n';
     }
 }
-std::string createAloop (std::vector<std::pair<std::string, std::array<double, 2>>> const& varRange, std::string const& toInsert, size_t counter = 0){
 
-    std::string str = "\nfor (auto const& " + varRange.at(counter).first + " : " + varRange.at(counter).first +"){\n ";
+std::string createAloop (std::string const& toInsert, std::vector<std::string> const& depends, size_t counter = 0){
+    std::string str = "\nfor (auto const& " + depends.at(counter) + " : " + depends.at(counter) +"){\n ";
     ++counter;
-    if(!(counter >= varRange.size())){
-        str += createAloop(varRange, toInsert, counter);
+    if(!(counter >= depends.size())){
+        str += createAloop( toInsert, depends, counter);
     } else {
         str += toInsert;
     }
@@ -80,10 +80,10 @@ int main(int argc, char* argv[]){
     outputfileC = std::ofstream(CFILE);
     outputfileC.precision(15);
     initialization += "#include \"customMath.hpp\"\n#include<cmath>\n";
-    initialization += "#include<iostream>\n#include<fstream>\n#include<array>\n\nint main () {\n";
+    initialization += "#include<iostream>\n#include<fstream>\n#include<array>\n#include\"customVector.hpp\"\n\nint main () {\n";
 
     Parser parser (tokens);
-    std::vector<std::pair<std::string, std::array<double, 2>>> varRanges = parser.getRange();
+    std::vector<std::pair<std::string, std::array<double, 2>>> paramRanges = parser.getRange();
     std::vector<var> varList = parser.getVarList();
     for (int i (0); i < varList.size(); ++i){
         head += "std::ofstream ofs_" + varList.at(i).getName()+"(\"" +
@@ -115,15 +115,21 @@ int main(int argc, char* argv[]){
 
     // constructs the string to insert in the variable loops
     std::string toInsert = parser.writeInCfile();
-    if(!varRanges.empty()){
-        loops += createAloop(varRanges, toInsert);
-    } else {
+    for(auto const& var : varList){
+      if(!var.getDependencies().empty()){
+        loops+= createAloop(toInsert, var.getDependencies());
+//       }
+//     if(!paramRanges.empty()){
+//         loops += createAloop(paramRanges, toInsertm);
+      } else {
         loops += toInsert;
+      }
     }
+
     // constructs the end of the output file 
     tail += "\nreturn 0;\n}";
 
-    writeInfoFile(INFO_FILE, varRanges, varList); // Writing all the variables used in the info file
+    writeInfoFile(INFO_FILE, paramRanges, varList); // Writing all the variables used in the info file
 
     outputfileC << initialization << head << loops << tail; // writes the .cc output file 
     return EXIT_SUCCESS;

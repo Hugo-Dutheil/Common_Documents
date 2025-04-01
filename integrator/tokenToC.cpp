@@ -16,6 +16,7 @@
 #include <variant>
 #include <vector>
 #include <span>
+#include "customVector.hpp"
 
 static unsigned int graphsMade = 0;
 
@@ -33,7 +34,7 @@ std::string tokenToC (Token const& token){
             return "("         + nodesToC((parser.parse(expression(std::vector<Token>(token.getExpr_or())))).get()) + ")";
 
         }
-        case TokenType::float_lit : return token.value_or();
+        case TokenType::float_lit : return "({" +  token.value_or() + "})";
 
         case TokenType::Lpar : return "(";
         case TokenType::Lspar: return "[";
@@ -44,7 +45,7 @@ std::string tokenToC (Token const& token){
         case TokenType::sub : return "-";
         case TokenType::mult : return "*";
         case TokenType::div : return "/";
-        case TokenType::pow : return "pow(" + *(token.getExpr_or().at(0).value) + ", " + *(token.getExpr_or().at(1).value) + ")";
+        case TokenType::pow : return *(token.getExpr_or().at(0).value) + '^' + *(token.getExpr_or().at(1).value);
 
         case TokenType::fact : {
             Parser parser({});
@@ -52,9 +53,9 @@ std::string tokenToC (Token const& token){
         }
         case TokenType::variable : return token.value_or();
 
-        case TokenType::Let : return "double ";
+        case TokenType::Let : return "customVector icic ";
         case TokenType::comma : return ",";
-        case TokenType::equal : return " = ";
+        case TokenType::equal : return " = ({";
 
         default: std::cerr << "Error : could not write provided token\n";
 
@@ -113,7 +114,7 @@ std::vector<Token> findVars(Node* const& root){
 
 
 std::string declareVar (std::string const& identifier, std::unique_ptr<TokenNode> const root){
-   return "double " + identifier + " = " + nodesToC(root.get()) + ";\n";
+   return "customVector " + identifier + " = customVector" + nodesToC(root.get()) + ";\n";
 }
 
 std::string printValue (std::unique_ptr<TokenNode> const toPrint){

@@ -2,6 +2,13 @@ import numpy as np
 import matplotlib.pyplot as plt
 from scipy.optimize import curve_fit
 
+params = {'legend.fontsize': 'XX-large',
+          'axes.labelsize': 'XX-large',
+          'axes.titlesize':'XX-large',
+          'xtick.labelsize':'XX-large',
+          'ytick.labelsize':'XX-large'}
+plt.rcParams.update(params)
+
 hits = np.array([12989., 10278., 10042., 10013]) #uncertainty sqrt(n)
 time = ([567.25, 336.64, 213.72, 146.98])
 currents = np.array([280., 380., 630., 920.])*1e-12 #pA uncertainty 10pA
@@ -29,11 +36,13 @@ def model_func(h, a, b, c):
 
 # Perform the initial curve fit on the original data
 popt, pcov = curve_fit(model_func, heights, inv_currents)
-
+print("hehe ", orderCF, orderCIC)
 # Generate future height values to predict
-future_heights = np.array([945, 950, 955, 960])  # Future heights
+future_heights = np.array([945, 950, 955, 956, 956, 960])  # Future heights
 all_predictions = []
-
+plt.figure()
+plt.plot(np.linspace(0, 1000, 100), model_func(np.linspace(0,1000, 100), *popt))
+plt.show()
 # Monte Carlo resampling for uncertainty propagation
 for _ in range(num_simulations):
     perturbed_inv_currents = np.random.normal(inv_currents, incert_currents)  # Perturb data
@@ -45,7 +54,7 @@ all_predictions = np.array(all_predictions)
 # Compute mean and standard deviation for predicted values
 mean_predictions = np.mean(all_predictions, axis=0)
 std_predictions = np.std(all_predictions, axis=0)
-
+print(f'std pred = ', std_predictions)
 # Plot measured data and uncertainty
 plt.figure(figsize=(8, 5))
 plt.errorbar(heights, inv_currents, yerr=incert_currents, fmt='x', color='b', alpha=0.5, label="Measurements")
@@ -53,6 +62,8 @@ plt.errorbar(heights, inv_currents, yerr=incert_currents, fmt='x', color='b', al
 # Plot the best-fit curve for measured data
 fitted_heights = np.linspace(min(heights), max(future_heights), 100)
 plt.plot(fitted_heights, model_func(fitted_heights, *popt), 'g-', label="Best-Fit Model")
+
+print(f'fit quadratic CIC = ', *popt)
 
 plt.fill_between(future_heights, mean_predictions - std_predictions, 
                  mean_predictions + std_predictions, color='r', alpha=0.3, label="Predicted Uncertainty (1σ)")
@@ -127,5 +138,5 @@ plt.ylabel("t/hits [s]")
 plt.legend()
 plt.grid()
 
-
+print(f'coeff fit quad CF = ', *popt)
 plt.show()
