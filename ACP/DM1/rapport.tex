@@ -1,0 +1,32 @@
+
+\documentclass{article}
+\usepackage{graphicx} % Required for inserting images
+\usepackage{amsmath}
+\usepackage{float}
+\usepackage[a4paper, margin=1in]{geometry}
+\begin{document}
+\title{ACP : first graded exercise}
+\author{hugo.dutheildelarochere}
+\date{August 2024}
+\maketitle
+
+\section{Exercise 1}
+\subsection{Using the file}
+The signature that was asked for calls for a '->' arrow; this is, no my knowledge, not easily implemetable as the '-' symbol is a queue for shells to search for flags to add onto the program as an option. Python thus would look for a flag called '>', which obviously does not exist and makes the execution of the program fail.  \\
+\textbf{The signature of the file is thus the following :}
+\begin{center}
+  \texttt{python ex1.py [X\_input: file] [K\_input: file][end time: float] [step: float] [Xt\_output: file] [nm\_output: file]} \\
+\end{center}
+For example :
+\begin{center}
+  \texttt{python ex1.py x.txt k.txt 1 0.01 xt.txt nm.txt}
+\end{center}
+
+\subsection{Q \& A}
+
+Two plots were asked to be made, the first one being a plot of the position and energy throughout the simulation for a given original displacement of each mass. This yields the following results :
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.5\linewidth]{~/Documents/Common_Documents/ACP/DM1/ener_ex1.png}
+\end{figure}
+\end{document}
