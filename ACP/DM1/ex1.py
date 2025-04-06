@@ -2,6 +2,19 @@ import numpy as np
 import scipy as sp
 import sys
 import matplotlib.pyplot as plt
+import os
+
+params = {'legend.fontsize': 'XX-large',
+          'axes.labelsize': 'XX-large',
+          'axes.titlesize':'XX-large',
+          'xtick.labelsize':'XX-large',
+          'ytick.labelsize':'XX-large'}
+plt.rcParams.update(params)
+
+
+def fittingFunction (t: np.array, a:float, b:float, c:float, d:float, e:float) -> np.array :
+    return np.exp(-c*t + d)*np.sin(a*t + b) + e
+
 
 def build_sparse_K (k : np.array(float)) -> any:
     centDiag: np.array(float) = -k - np.concatenate((k[1:], [k[0]]))
@@ -44,18 +57,14 @@ def power_method(K: any, tol: float = 1e-8, max_iter=100) -> tuple[float, np.arr
 
 def writeFiles(x:np.array(float), t:float, nm:np.array(float), x_file: str, nm_file: str) -> None :
     #, omega:np.array(float)) ->None :
-    print("Writing...")
     with open(x_file, "w") as f:
         f.write(f"{t}\n")
         [f.write(f'{_x}\n') for _x in x]
     with open(nm_file, "w") as f :
         [f.write(f'{_nm}\n') for _nm in nm]
 
-###########################
-## EXTRACT AND INTEGRATE ##
-###########################
 
-def runSimulation(tFinal, dt, x, xdot, K)->tuple[list, list, list, list, list, list] :
+def runSimulation(tFinal, dt, x, xdot, K)->tuple[list, list, list, list, list, list, np.array] :
     t = 0
     times = []
     ener = []
@@ -64,8 +73,6 @@ def runSimulation(tFinal, dt, x, xdot, K)->tuple[list, list, list, list, list, l
     pos = []
     vel = []
     while t < tFinal-dt :
-    #     print(t)
-    #     print(x)
         x, xdot, t = integrate(x, xdot, K, t, dt)
         times.append(t)
         k, u, e = energy(x, xdot, t, K)
@@ -75,57 +82,59 @@ def runSimulation(tFinal, dt, x, xdot, K)->tuple[list, list, list, list, list, l
         pos.append(x[0])
         vel.append(xdot[0])
     if not np.isclose(t, tFinal) :
-        print("End step used.")
         dt = tFinal - t
         x, xdot, t = integrate(x, xdot, K, t, dt)
-    return times, pos, vel, ener, kin, pot
-###########################
-####### N. Modes ##########
-###########################
+    return times, pos, vel, ener, kin, pot, x
 
 
 
-###########################
-########## PLOT ###########
-###########################
 def __main__ () ->None :
 
-    print('HERE', sys.argv)
-    if len(sys.argv) != 7:
-        raise Exception("Did not provide all files. Aborting")
-    _, POSITION_FILE, K_FILE, TIME, STEP, X_RETURN_FILE, NM_FILE = sys.argv
+    if len(sys.argv) != 5:
+        raise ValueError("Did not provide all files. Aborting")
+    _, POSITION_FILE, K_FILE, TIME, STEP = sys.argv
+    X_RETURN_FILE = "xt.txt"
+    NM_FILE = "nm.txt"
     tFinal = float(TIME)
     dt = float(STEP)
     try :
         k = np.loadtxt(K_FILE)
         x = np.loadtxt(POSITION_FILE)
+        x1 = np.loadtxt("x1_test.txt")
+        F = np.loadtxt("F_test.txt")
+        xEigTh = np.loadtxt("nm_test.txt")
     except :
         raise Exception("Could not find one of the files.")
+
+
+    #sometimes it caused problems to create the file and immediatly write in it so I just check if I need to create the output file
+    if (not os.path.isfile(X_RETURN_FILE)) :
+        with open(X_RETURN_FILE, 'w') as f :
+            pass
+    if (not os.path.isfile(NM_FILE)) :
+        with open(NM_FILE, 'w') as f :
+            pass
 
     K = build_sparse_K(k)
     xdot: np.array = np.zeros_like(x, dtype=float)
 
-    print(f'F = ', K@x)
-    print(K.todense())
-
-    times, pos, vel, ener, kin, pot = runSimulation(tFinal, dt, x, xdot, K)
-    print(ener)
-
-
+    times, pos, vel, ener, kin, pot, finalPos = runSimulation(tFinal, dt, x, xdot, K)
     eigVal, eigVect = power_method(K)
-    x = eigVect
-    xdot = np.zeros_like(x, dtype=float)
+    xEig = eigVect
+    xdot = np.zeros_like(xEig, dtype=float)
 
-    timesNM, posNM, velNM, enerNM, kinNM, potNM = runSimulation(tFinal, dt, x, xdot, K)
+    timesNM, posNM, velNM, enerNM, kinNM, potNM, _ = runSimulation(tFinal, dt, xEig, xdot, K)
 
     writeFiles(pos, times[-1], eigVect, X_RETURN_FILE, NM_FILE)
 
-
-
+    print("Fidelities of NM vector : ", np.abs(np.dot(xEigTh, xEig))**2)
+    print("Delta in energy are (not NM/ NM): ", np.max(ener)-np.min(ener), np.max(enerNM)-np.min(enerNM))
     _, energy = plt.subplots(constrained_layout=True)
-    energy.plot(times, ener, 'b-x', label='E')
-    energy.plot(times, pot, 'r-x', label = 'U')
-    energy.plot(times, kin, 'k-x', label = 'T')
+    energy.plot(times, ener, 'bx', label='E')
+    energy.plot(times, pot, 'r3', label = 'U')
+    energy.plot(times, kin, 'kD', label = 'T')
+    a, b, c, d, e= sp.optimize.curve_fit(fittingFunction, times, pot)[0]
+    energy.plot(times, fittingFunction(np.array(times), a, b, c, d, e), label='Dampened sinusoïdal fit for U')
     energy.set_xlabel(f't [s]')
     energy.set_ylabel(f'E [j]')
     energy.grid()

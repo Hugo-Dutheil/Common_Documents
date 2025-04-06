@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023) (preloaded format=latex 2024.12.21)  2 APR 2025 11:58
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023) (preloaded format=pdflatex 2025.3.14)  4 APR 2025 16:53
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -39,10 +39,10 @@ Package: trig 2021/08/11 v1.11 sin cos tan (DPC)
 (/usr/share/texlive/texmf-dist/tex/latex/graphics-cfg/graphics.cfg
 File: graphics.cfg 2016/06/04 v1.11 sample graphics configuration
 )
-Package graphics Info: Driver file: dvips.def on input line 107.
+Package graphics Info: Driver file: pdftex.def on input line 107.
 
-(/usr/share/texlive/texmf-dist/tex/latex/graphics-def/dvips.def
-File: dvips.def 2022/09/22 v3.1e Graphics/color driver for dvips
+(/usr/share/texlive/texmf-dist/tex/latex/graphics-def/pdftex.def
+File: pdftex.def 2022/09/22 v1.2b Graphics/color driver for pdftex
 ))
 \Gin@req@height=\dimen141
 \Gin@req@width=\dimen142
@@ -123,60 +123,208 @@ Package: float 2001/11/08 v1.3d Float enhancements (AL)
 \@float@everytoks=\toks23
 \@floatcapt=\box54
 )
+(/usr/share/texlive/texmf-dist/tex/latex/physics/physics.sty
+Package: physics 
+
+(/usr/share/texlive/texmf-dist/tex/latex/l3packages/xparse/xparse.sty
+(/usr/share/texlive/texmf-dist/tex/latex/l3kernel/expl3.sty
+Package: expl3 2023-02-22 L3 programming layer (loader) 
+
+(/usr/share/texlive/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def
+File: l3backend-pdftex.def 2023-01-16 L3 backend support: PDF output (pdfTeX)
+\l__color_backend_stack_int=\count272
+\l__pdf_internal_box=\box55
+))
+Package: xparse 2023-02-02 L3 Experimental document command parser
+))
+(/usr/share/texlive/texmf-dist/tex/latex/siunitx/siunitx.sty
+Package: siunitx 2023-03-14 v3.2.3 A comprehensive (SI) units package
+\l__siunitx_angle_tmp_dim=\dimen152
+\l__siunitx_angle_marker_box=\box56
+\l__siunitx_angle_unit_box=\box57
+\l__siunitx_compound_count_int=\count273
+
+(/usr/share/texlive/texmf-dist/tex/latex/translations/translations.sty
+Package: translations 2022/02/05 v1.12 internationalization of LaTeX2e packages
+ (CN)
+
+(/usr/share/texlive/texmf-dist/tex/latex/etoolbox/etoolbox.sty
+Package: etoolbox 2020/10/05 v2.5k e-TeX tools for LaTeX (JAW)
+\etb@tempcnta=\count274
+)
+(/usr/share/texlive/texmf-dist/tex/generic/pdftexcmds/pdftexcmds.sty
+Package: pdftexcmds 2020-06-27 v0.33 Utility functions of pdfTeX for LuaTeX (HO
+)
+
+(/usr/share/texlive/texmf-dist/tex/generic/infwarerr/infwarerr.sty
+Package: infwarerr 2019/12/03 v1.5 Providing info/warning/error messages (HO)
+)
+(/usr/share/texlive/texmf-dist/tex/generic/iftex/iftex.sty
+Package: iftex 2022/02/03 v1.0f TeX engine tests
+)
+(/usr/share/texlive/texmf-dist/tex/generic/ltxcmds/ltxcmds.sty
+Package: ltxcmds 2020-05-10 v1.25 LaTeX kernel commands for general use (HO)
+)
+Package pdftexcmds Info: \pdf@primitive is available.
+Package pdftexcmds Info: \pdf@ifprimitive is available.
+Package pdftexcmds Info: \pdfdraftmode found.
+))
+\l__siunitx_number_exponent_fixed_int=\count275
+\l__siunitx_number_min_decimal_int=\count276
+\l__siunitx_number_min_integer_int=\count277
+\l__siunitx_number_round_precision_int=\count278
+\l__siunitx_number_lower_threshold_int=\count279
+\l__siunitx_number_upper_threshold_int=\count280
+\l__siunitx_number_group_first_int=\count281
+\l__siunitx_number_group_size_int=\count282
+\l__siunitx_number_group_minimum_int=\count283
+\l__siunitx_table_tmp_box=\box58
+\l__siunitx_table_tmp_dim=\dimen153
+\l__siunitx_table_column_width_dim=\dimen154
+\l__siunitx_table_integer_box=\box59
+\l__siunitx_table_decimal_box=\box60
+\l__siunitx_table_uncert_box=\box61
+\l__siunitx_table_before_box=\box62
+\l__siunitx_table_after_box=\box63
+\l__siunitx_table_before_dim=\dimen155
+\l__siunitx_table_carry_dim=\dimen156
+\l__siunitx_unit_tmp_int=\count284
+\l__siunitx_unit_position_int=\count285
+\l__siunitx_unit_total_int=\count286
+
+(/usr/share/texlive/texmf-dist/tex/latex/tools/array.sty
+Package: array 2022/09/04 v2.5g Tabular extension package (FMi)
+\col@sep=\dimen157
+\ar@mcellbox=\box64
+\extrarowheight=\dimen158
+\NC@list=\toks24
+\extratabsurround=\skip53
+\backup@length=\skip54
+\ar@cellbox=\box65
+))
+(/usr/share/texlive/texmf-dist/tex/latex/caption/subcaption.sty
+Package: subcaption 2023/02/19 v1.6 Sub-captions (AR)
+
+(/usr/share/texlive/texmf-dist/tex/latex/caption/caption.sty
+Package: caption 2023/03/12 v3.6j Customizing captions (AR)
+
+(/usr/share/texlive/texmf-dist/tex/latex/caption/caption3.sty
+Package: caption3 2023/03/12 v2.4 caption3 kernel (AR)
+\caption@tempdima=\dimen159
+\captionmargin=\dimen160
+\caption@leftmargin=\dimen161
+\caption@rightmargin=\dimen162
+\caption@width=\dimen163
+\caption@indent=\dimen164
+\caption@parindent=\dimen165
+\caption@hangindent=\dimen166
+Package caption Info: Standard document class detected.
+)
+\c@caption@flags=\count287
+\c@continuedfloat=\count288
+Package caption Info: float package is loaded.
+)
+Package caption Info: New subtype `subfigure' on input line 239.
+\c@subfigure=\count289
+Package caption Info: New subtype `subtable' on input line 239.
+\c@subtable=\count290
+)
 (/usr/share/texlive/texmf-dist/tex/latex/geometry/geometry.sty
 Package: geometry 2020/01/02 v5.9 Page Geometry
 
 (/usr/share/texlive/texmf-dist/tex/generic/iftex/ifvtex.sty
 Package: ifvtex 2019/10/25 v1.7 ifvtex legacy package. Use iftex instead.
-
-(/usr/share/texlive/texmf-dist/tex/generic/iftex/iftex.sty
-Package: iftex 2022/02/03 v1.0f TeX engine tests
-))
-\Gm@cnth=\count272
-\Gm@cntv=\count273
-\c@Gm@tempcnt=\count274
-\Gm@bindingoffset=\dimen152
-\Gm@wd@mp=\dimen153
-\Gm@odd@mp=\dimen154
-\Gm@even@mp=\dimen155
-\Gm@layoutwidth=\dimen156
-\Gm@layoutheight=\dimen157
-\Gm@layouthoffset=\dimen158
-\Gm@layoutvoffset=\dimen159
-\Gm@dimlist=\toks24
 )
-(/usr/share/texlive/texmf-dist/tex/latex/l3backend/l3backend-dvips.def
-File: l3backend-dvips.def 2023-01-16 L3 backend support: dvips
-\l__pdf_internal_box=\box55
-\g__pdf_backend_object_int=\count275
-\l__pdf_backend_content_box=\box56
-\l__pdf_backend_model_box=\box57
-\g__pdf_backend_annotation_int=\count276
-\g__pdf_backend_link_int=\count277
-\g__pdf_backend_link_sf_int=\count278
+\Gm@cnth=\count291
+\Gm@cntv=\count292
+\c@Gm@tempcnt=\count293
+\Gm@bindingoffset=\dimen167
+\Gm@wd@mp=\dimen168
+\Gm@odd@mp=\dimen169
+\Gm@even@mp=\dimen170
+\Gm@layoutwidth=\dimen171
+\Gm@layoutheight=\dimen172
+\Gm@layouthoffset=\dimen173
+\Gm@layoutvoffset=\dimen174
+\Gm@dimlist=\toks25
 )
-(./rapport.aux)
+Package translations Info: No language package found. I am going to use `englis
+h' as default language. on input line 11.
+ (./rapport.aux)
 \openout1 = `rapport.aux'.
 
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 7.
-LaTeX Font Info:    ... okay on input line 7.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 7.
-LaTeX Font Info:    ... okay on input line 7.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 7.
-LaTeX Font Info:    ... okay on input line 7.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 7.
-LaTeX Font Info:    ... okay on input line 7.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 7.
-LaTeX Font Info:    ... okay on input line 7.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 7.
-LaTeX Font Info:    ... okay on input line 7.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 7.
-LaTeX Font Info:    ... okay on input line 7.
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 11.
+LaTeX Font Info:    ... okay on input line 11.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 11.
+LaTeX Font Info:    ... okay on input line 11.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 11.
+LaTeX Font Info:    ... okay on input line 11.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 11.
+LaTeX Font Info:    ... okay on input line 11.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 11.
+LaTeX Font Info:    ... okay on input line 11.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 11.
+LaTeX Font Info:    ... okay on input line 11.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 11.
+LaTeX Font Info:    ... okay on input line 11.
+
+(/usr/share/texlive/texmf-dist/tex/context/base/mkii/supp-pdf.mkii
+[Loading MPS to PDF converter (version 2006.09.02).]
+\scratchcounter=\count294
+\scratchdimen=\dimen175
+\scratchbox=\box66
+\nofMPsegments=\count295
+\nofMParguments=\count296
+\everyMPshowfont=\toks26
+\MPscratchCnt=\count297
+\MPscratchDim=\dimen176
+\MPnumerator=\count298
+\makeMPintoPDFobject=\count299
+\everyMPtoPDFconversion=\toks27
+) (/usr/share/texlive/texmf-dist/tex/latex/epstopdf-pkg/epstopdf-base.sty
+Package: epstopdf-base 2020-01-24 v2.11 Base part for package epstopdf
+Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 4
+85.
+
+(/usr/share/texlive/texmf-dist/tex/latex/latexconfig/epstopdf-sys.cfg
+File: epstopdf-sys.cfg 2010/07/13 v1.3 Configuration of (r)epstopdf for TeX Liv
+e
+))
+(/usr/share/texlive/texmf-dist/tex/latex/graphics/color.sty
+Package: color 2022/01/06 v1.3d Standard LaTeX Color (DPC)
+
+(/usr/share/texlive/texmf-dist/tex/latex/graphics-cfg/color.cfg
+File: color.cfg 2016/01/02 v1.6 sample color configuration
+)
+Package color Info: Driver file: pdftex.def on input line 149.
+
+(/usr/share/texlive/texmf-dist/tex/latex/graphics/mathcolor.ltx))
+
+Package siunitx Warning: Detected the "physics" package:
+(siunitx)                omitting definition of \qty.
+(siunitx)                
+(siunitx)                If you want to use \qty with the siunitx definition,
+(siunitx)                add 
+(siunitx)                
+(siunitx)                    \AtBeginDocument{\RenewCommandCopy\qty\SI}
+(siunitx)                
+(siunitx)                to your preamble.
+
+
+(/usr/share/texlive/texmf-dist/tex/latex/translations/translations-basic-dictio
+nary-english.trsl
+File: translations-basic-dictionary-english.trsl (english translation file `tra
+nslations-basic-dictionary')
+)
+Package translations Info: loading dictionary `translations-basic-dictionary' f
+or `english'. on input line 11.
+Package caption Info: Begin \AtBeginDocument code.
+Package caption Info: End \AtBeginDocument code.
 
 *geometry* driver: auto-detecting
-*geometry* detected driver: dvips
+*geometry* detected driver: pdftex
 *geometry* verbose mode - [ preamble ] result:
-* driver: dvips
+* driver: pdftex
 * paper: a4paper
 * layout: <same size as paper>
 * layoutoffset:(h,v)=(0.0pt,0.0pt)
@@ -207,30 +355,142 @@ LaTeX Font Info:    ... okay on input line 7.
 * \@reversemarginfalse
 * (1in=72.27pt=25.4mm, 1cm=28.453pt)
 
+<~/Documents/Common_Documents/ACP/DM1/ener_ex1.png, id=1, 894.7026pt x 609.9588
+pt>
+File: ~/Documents/Common_Documents/ACP/DM1/ener_ex1.png Graphic file (type png)
 
-! LaTeX Error: Cannot determine size of graphic in ~/Documents/Common_Documents
-/ACP/DM1/ener_ex1.png (no BoundingBox).
+<use ~/Documents/Common_Documents/ACP/DM1/ener_ex1.png>
+Package pdftex.def Info: ~/Documents/Common_Documents/ACP/DM1/ener_ex1.png  use
+d on input line 23.
+(pdftex.def)             Requested size: 362.37569pt x 247.05058pt.
+<~/Documents/Common_Documents/ACP/DM1/pos_ex1.png, id=3, 462.528pt x 346.896pt>
 
-See the LaTeX manual or LaTeX Companion for explanation.
-Type  H <return>  for immediate help.
- ...                                              
-                                                  
-l.30 ...nts/Common_Documents/ACP/DM1/ener_ex1.png}
-                                                  
-? q
-OK, entering \batchmode...
-File: ~/Documents/Common_Documents/ACP/DM1/ener_ex1.png Graphic file (type eps)
+File: ~/Documents/Common_Documents/ACP/DM1/pos_ex1.png Graphic file (type png)
+<use ~/Documents/Common_Documents/ACP/DM1/pos_ex1.png>
+Package pdftex.def Info: ~/Documents/Common_Documents/ACP/DM1/pos_ex1.png  used
+ on input line 30.
+(pdftex.def)             Requested size: 226.48395pt x 169.86406pt.
 
- <~/Documents/Common_Documents/ACP/DM1/ener_ex1.png> [1
+Package caption Warning: \label without proper reference on input line 24.
+See the caption package documentation for explanation.
 
-] (./rapport.aux) ) 
+
+LaTeX Warning: Reference `energy exo1' on page 1 undefined on input line 32.
+
+
+Package caption Warning: \label without proper reference on input line 24.
+See the caption package documentation for explanation.
+
+
+LaTeX Warning: Reference `energy exo1' on page 1 undefined on input line 32.
+
+[1
+
+{/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map} </home/Hugo/Documents/Commo
+n_Documents/ACP/DM1/ener_ex1.png>]
+
+Package caption Warning: \label without proper reference on input line 24.
+See the caption package documentation for explanation.
+
+
+LaTeX Warning: Reference `energy exo1' on page 2 undefined on input line 36.
+
+<~/Documents/Common_Documents/ACP/DM1/ener_ex1_NM.png, id=16, 462.528pt x 346.8
+96pt>
+File: ~/Documents/Common_Documents/ACP/DM1/ener_ex1_NM.png Graphic file (type p
+ng)
+<use ~/Documents/Common_Documents/ACP/DM1/ener_ex1_NM.png>
+Package pdftex.def Info: ~/Documents/Common_Documents/ACP/DM1/ener_ex1_NM.png  
+used on input line 46.
+(pdftex.def)             Requested size: 226.48395pt x 169.86406pt.
+<~/Documents/Common_Documents/ACP/DM1/pos_ex1_NM.png, id=17, 462.528pt x 346.89
+6pt>
+File: ~/Documents/Common_Documents/ACP/DM1/pos_ex1_NM.png Graphic file (type pn
+g)
+<use ~/Documents/Common_Documents/ACP/DM1/pos_ex1_NM.png>
+Package pdftex.def Info: ~/Documents/Common_Documents/ACP/DM1/pos_ex1_NM.png  u
+sed on input line 53.
+(pdftex.def)             Requested size: 226.48395pt x 169.86406pt.
+[2 </home/Hugo/Documents/Common_Documents/ACP/DM1/pos_ex1.png> </home/Hugo/Docu
+ments/Common_Documents/ACP/DM1/ener_ex1_NM.png>]
+<~/Documents/Common_Documents/ACP/DM1/IPR_occ.png, id=25, 462.528pt x 346.896pt
+>
+File: ~/Documents/Common_Documents/ACP/DM1/IPR_occ.png Graphic file (type png)
+<use ~/Documents/Common_Documents/ACP/DM1/IPR_occ.png>
+Package pdftex.def Info: ~/Documents/Common_Documents/ACP/DM1/IPR_occ.png  used
+ on input line 77.
+(pdftex.def)             Requested size: 203.83417pt x 152.87819pt.
+<~/Documents/Common_Documents/ACP/DM1/IPR_occ_gauss.png, id=26, 462.528pt x 346
+.896pt>
+File: ~/Documents/Common_Documents/ACP/DM1/IPR_occ_gauss.png Graphic file (type
+ png)
+<use ~/Documents/Common_Documents/ACP/DM1/IPR_occ_gauss.png>
+Package pdftex.def Info: ~/Documents/Common_Documents/ACP/DM1/IPR_occ_gauss.png
+  used on input line 82.
+(pdftex.def)             Requested size: 203.83417pt x 152.87819pt.
+ [3 </home/Hugo/Documents/Common_Documents/ACP/DM1/pos_ex1_NM.png>]
+Underfull \hbox (badness 10000) in paragraph at lines 89--91
+
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 89--91
+
+ []
+
+<~/Documents/Common_Documents/ACP/DM1/ener_occ.png, id=31, 462.528pt x 346.896p
+t>
+File: ~/Documents/Common_Documents/ACP/DM1/ener_occ.png Graphic file (type png)
+
+<use ~/Documents/Common_Documents/ACP/DM1/ener_occ.png>
+Package pdftex.def Info: ~/Documents/Common_Documents/ACP/DM1/ener_occ.png  use
+d on input line 100.
+(pdftex.def)             Requested size: 203.83417pt x 152.87819pt.
+<~/Documents/Common_Documents/ACP/DM1/ener_occ_gauss.png, id=32, 462.528pt x 34
+6.896pt>
+File: ~/Documents/Common_Documents/ACP/DM1/ener_occ_gauss.png Graphic file (typ
+e png)
+<use ~/Documents/Common_Documents/ACP/DM1/ener_occ_gauss.png>
+Package pdftex.def Info: ~/Documents/Common_Documents/ACP/DM1/ener_occ_gauss.pn
+g  used on input line 106.
+(pdftex.def)             Requested size: 203.83417pt x 152.87819pt.
+<~/Documents/Common_Documents/ACP/DM1/IPR_W.png, id=33, 462.528pt x 346.896pt>
+File: ~/Documents/Common_Documents/ACP/DM1/IPR_W.png Graphic file (type png)
+<use ~/Documents/Common_Documents/ACP/DM1/IPR_W.png>
+Package pdftex.def Info: ~/Documents/Common_Documents/ACP/DM1/IPR_W.png  used o
+n input line 120.
+(pdftex.def)             Requested size: 226.48395pt x 169.86406pt.
+[4 </home/Hugo/Documents/Common_Documents/ACP/DM1/IPR_occ.png> </home/Hugo/Docu
+ments/Common_Documents/ACP/DM1/IPR_occ_gauss.png> </home/Hugo/Documents/Common_
+Documents/ACP/DM1/ener_occ.png> </home/Hugo/Documents/Common_Documents/ACP/DM1/
+ener_occ_gauss.png>] [5 </home/Hugo/Documents/Common_Documents/ACP/DM1/IPR_W.pn
+g>] (./rapport.aux)
+
+LaTeX Warning: There were undefined references.
+
+ ) 
 Here is how much of TeX's memory you used:
- 2267 strings out of 477986
- 35921 string characters out of 5839405
- 1855385 words of memory out of 6000000
- 22473 multiletter control sequences out of 15000+600000
- 517384 words of font info for 50 fonts, out of 8000000 for 9000
- 14 hyphenation exceptions out of 8191
- 57i,6n,62p,1051b,279s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 9085 strings out of 476041
+ 202012 string characters out of 5793174
+ 1858388 words of memory out of 6000000
+ 29476 multiletter control sequences out of 15000+600000
+ 517670 words of font info for 51 fonts, out of 8000000 for 9000
+ 1137 hyphenation exceptions out of 8191
+ 73i,11n,77p,826b,820s stack positions out of 10000i,1000n,20000p,200000b,200000s
+</usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb></us
+r/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb></usr/shar
+e/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/share/texl
+ive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb></usr/share/texlive/tex
+mf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/share/texlive/texmf-dist
+/fonts/type1/public/amsfonts/cm/cmr12.pfb></usr/share/texlive/texmf-dist/fonts/
+type1/public/amsfonts/cm/cmr17.pfb></usr/share/texlive/texmf-dist/fonts/type1/p
+ublic/amsfonts/cm/cmr7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/am
+sfonts/cm/cmsy10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts
+/cm/cmsy7.pfb>
+Output written on rapport.pdf (5 pages, 375598 bytes).
+PDF statistics:
+ 89 PDF objects out of 1000 (max. 8388607)
+ 43 compressed objects within 1 object stream
+ 0 named destinations out of 1000 (max. 500000)
+ 46 words of extra memory for PDF output out of 10000 (max. 10000000)
 
-Output written on rapport.dvi (1 page, 1876 bytes).
