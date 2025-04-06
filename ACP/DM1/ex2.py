@@ -16,9 +16,10 @@ def build_hamiltonian(e: np.array, t: float) -> any:
     return sp.sparse.diags(diagonals = (([-t]*(N-1)), e, [-t]*(N-1)), offsets=(-1,0,1), format='csr')
 
 
-def shiftedPower(H: np.ndarray, e: np.array, t: float, tol: float = 1e-10, max_iter=10_000) -> tuple[float, np.array] :
+def shiftedPower(H: np.ndarray, e: np.array, t: float, tol: float = 1e-6, max_iter=10_000) -> tuple[float, np.array] :
     n = H.shape[0]
     guess = np.random.rand(n)
+    guess/=np.linalg.norm(guess)
     prevGuess = guess
     lam = 0
     mu = np.min(e)-2.*t
@@ -26,9 +27,9 @@ def shiftedPower(H: np.ndarray, e: np.array, t: float, tol: float = 1e-10, max_i
     for i in range(max_iter):
         guess = H_shifted@guess
         guess /= np.linalg.norm(guess)
-        newLam = (guess.T @(H_shifted @guess))/(np.dot(guess,guess))
+        newLam = np.dot(guess,(H_shifted @guess))/(np.dot(guess,guess))
         # if np.abs(lam- newLam) < tol :
-        if np.linalg.norm(guess-prevGuess) < tol and np.all(np.isclose(H@guess, (lam+mu)*guess, atol=1e-5)) :
+        if np.linalg.norm(guess-prevGuess) < tol:
             lam = newLam
 #            print(i)
             break
@@ -40,10 +41,10 @@ def shiftedPower(H: np.ndarray, e: np.array, t: float, tol: float = 1e-10, max_i
 def findIPR (psy: np.array) -> float :
     return np.sum((psy)**4)
 
-def computeIPRofEV (H: np.ndarray, e: np.array, t: float, tol: float = 1e8, max_iter = 10_000) -> float :
+def computeIPRandEnerofEV (H: np.ndarray, e: np.array, t: float, tol: float = 1e-6, max_iter = 10_000) -> tuple[float, float] :
     lam, eigVect = shiftedPower(H, e, t, tol, max_iter)
 #    print(findIPR(eigVect), np.all(np.isclose(H@eigVect, lam*eigVect)))
-    return findIPR(eigVect)
+    return findIPR(eigVect), lam
 
 def createRealizations (L: int, W: float, M: int, t: float) -> tuple[np.array, np.array] :
     print("I was called")
@@ -55,8 +56,8 @@ def createRealizations (L: int, W: float, M: int, t: float) -> tuple[np.array, n
 #        iteration += 1
 #        print(iteration)
         H = build_hamiltonian(loci[i], t)
-        IPRs[i] = computeIPRofEV(H, loci[i], t)
-        ener[i] = energy(H, loci[i])
+        IPRs[i], ener[i] = computeIPRandEnerofEV(H, loci[i], t)
+
     return IPRs, ener
 
 def energy (H: np.ndarray, v: np.array) -> float:
@@ -89,14 +90,14 @@ def __main__ () -> None :
     writeFile(np.array(eigVectMax), OUTPUT_FILE)
     psy: np.array = np.random.uniform(-1., 1., 100)
     H = build_hamiltonian(psy, t)
-    print(f'the IPR of the largest eigen vector of psy is ', computeIPRofEV(build_hamiltonian(psy, t),psy,t))
+    print(f'the IPR of the largest eigen vector of psy is ', computeIPRandEnerofEV(build_hamiltonian(psy, t),psy,t)[0])
     print(f'fidelity of the eigen vector = ', np.linalg.norm(np.dot(eig,eigVectMax)))
 
 
-    IPRs, ener = createRealizations(100, 2,  2000, t)
+    IPRs, ener = createRealizations(100, 2,  4000, t)
     IPR_var = []
     Ws = [.5, 1., 2., 4., 6.]
-    [IPR_var.append(createRealizations(100, W, 2000, t)[0]) for W in Ws]
+    [IPR_var.append(createRealizations(100, W, 4000, t)[0]) for W in Ws]
     IPR_var = np.array(IPR_var)
     IPR_varMean = np.apply_along_axis(np.mean, arr=IPR_var, axis=1)
     IPR_varVar = np.array([np.sum((IPR_var[i,:]-IPR_varMean[i])**2)/len(IPR_var[i,:]) for i in range(len(Ws)) ])
@@ -111,7 +112,7 @@ def __main__ () -> None :
 
 
     _, dist_hist = plt.subplots(constrained_layout=True)
-    dist_hist.hist(IPRs, bins=100)
+    dist_hist.hist(IPRs, bins=125)
     dist_hist.axvline(x=np.mean(IPRs), color='k', linestyle='--', label='mean')
     varIPR = np.sum((np.array(IPRs)-np.mean(IPRs))**2)/len(IPRs)
     dist_hist.axvline(x=np.mean(IPRs)+np.sqrt(varIPR), color='r', linestyle='-.', label=r'$\mathrm{\pm\sigma}$')
@@ -122,7 +123,7 @@ def __main__ () -> None :
     dist_hist.legend()
 
     _, ener_hist = plt.subplots(constrained_layout=True)
-    ener_hist.hist(ener, bins=100)
+    ener_hist.hist(ener, bins=125)
     ener_hist.axvline(x=np.mean(ener), color='k', linestyle='--', label='mean')
     varEner = np.sum((np.array(ener)-np.mean(ener))**2)/len(ener)
     ener_hist.axvline(x=np.mean(ener)+np.sqrt(varEner), color='r', linestyle='-.', label=r'$\mathrm{\pm\sigma}$')
@@ -134,14 +135,14 @@ def __main__ () -> None :
 
 
     _, gaussianApprox_ener  = plt.subplots(constrained_layout=True)
-    gaussianApprox_ener.hist(ener, bins=100, density=True)
+    gaussianApprox_ener.hist(ener, bins=125, density=True)
     gaussianApprox_ener.plot(np.linspace(np.min(ener), np.max(ener), 100), sp.stats.norm.pdf(np.linspace(np.min(ener), np.max(ener), 100), np.mean(ener), np.sqrt(varEner)))
     gaussianApprox_ener.set_xlabel(f'E [J]')
     gaussianApprox_ener.set_ylabel(f'Occurences')
     gaussianApprox_ener.grid(True)
 
     _, gaussianApprox_dist  = plt.subplots(constrained_layout=True)
-    gaussianApprox_dist.hist(IPRs, bins=100, density=True, alpha=0.5)
+    gaussianApprox_dist.hist(IPRs, bins=125, density=True, alpha=0.5)
     betaApprox = sp.stats.beta.pdf(np.linspace(np.min(IPRs), np.max(IPRs), 100), *sp.stats.beta.fit(IPRs, floc=0))
     gaussianApprox_dist.plot(np.linspace(np.min(IPRs), np.max(IPRs), 100), betaApprox, 'm--', label='beta fit')
     gammaApprox = sp.stats.gamma.pdf(np.linspace(np.min(IPRs), np.max(IPRs), 100), *sp.stats.gamma.fit(IPRs))
@@ -153,6 +154,10 @@ def __main__ () -> None :
     gaussianApprox_dist.set_ylabel(f'Occurences')
     gaussianApprox_dist.grid(True)
     gaussianApprox_dist.legend()
+
+
+    print(np.mean(ener), varEner, np.mean(IPRs), varIPR)
+    print(*sp.stats.gamma.fit(IPRs),*sp.stats.lognorm.fit(IPRs) )
 
     plt.show()
 
