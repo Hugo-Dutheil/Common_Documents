@@ -50,7 +50,7 @@ def createRealizations (L: int, W: float, M: int, t: float) -> tuple[np.array, n
     print("I was called")
     loci = np.random.uniform(-W/2, W/2, (M, L))
     IPRs: np.array = np.zeros(M)
-    ener: np.array = np.zeros(M)
+    ener: np.array = IPRs
     iteration = 0
     for i in range(len(loci)) :
 #        iteration += 1
@@ -105,6 +105,7 @@ def __main__ () -> None :
     _, IPRAverage = plt.subplots(constrained_layout=True)
     IPRAverage.errorbar(Ws, means, yerr = np.sqrt(IPR_varVar), fmt='x', capsize=5)
     coeffs = np.polyfit(np.log(Ws), means, 1)
+    IPRAverage.plot(Ws, coeffs[0]*np.log(Ws) + coeffs[1])
     IPRAverage.set_xlabel(f'W')
     IPRAverage.set_ylabel(r'$\mathrm{\langle IPR \rangle}$')
     IPRAverage.grid(True)

@@ -19,17 +19,17 @@
 
 Two plots were asked to be made, the first one being a plot of the position and energy throughout the simulation for a given original displacement of each mass. This yields the following results :
 \begin{figure}[H]
-	\centering
-	\includegraphics[width=0.8\linewidth]{~/Documents/Common_Documents/ACP/DM1/ener_ex1.png}
-	\label{energy exo1}
-	\caption{Mechanical, potential, and kinetic energy as a function of time of the system starting with the given random initial displacements and initial veloctiy $\Vec {\dot x} = \Vec 0$. A fit was made using the following model : $\exp{(-at + b)}\sin{(ct + d)}+e$ on the potential energy with the values of $a=1.23$, $b=-0.41$, $c=-0.02$, $d=-0.008$, $e=4.45$,  which is a dampened harmonic oscillator. This suggests that the system tends towards a static position when $t\mapsto\infty$}
+  \centering
+  \includegraphics[width=0.8\linewidth]{~/Documents/Common_Documents/ACP/DM1/ener_ex1.png}
+  \label{energy exo1}
+  \caption{Mechanical, potential, and kinetic energy as a function of time of the system starting with the given random initial displacements and initial veloctiy $\Vec {\dot x} = \Vec 0$. A fit was made using the following model : $\exp{(-at + b)}\sin{(ct + d)}+e$ on the potential energy with the values of $a=1.23$, $b=-0.41$, $c=-0.02$, $d=-0.008$, $e=4.45$,  which is a dampened harmonic oscillator. This suggests that the system tends towards a static position when $t\mapsto\infty$}
 \end{figure}
 
 \begin{figure}[H]
-	\centering
-	\includegraphics[width=0.5\linewidth]{~/Documents/Common_Documents/ACP/DM1/pos_ex1.png}
-	\label{pos exo1}
-	\caption{Displacement over time of the first mass from its rest equilibrium position. The shape of the displacement complements what was suggested by the energy in \ref{energy exo1}, of a modified harmonic oscillator which is in accordance with the set-up of multiple couples harmonic oscillators.}
+  \centering
+  \includegraphics[width=0.5\linewidth]{~/Documents/Common_Documents/ACP/DM1/pos_ex1.png}
+  \label{pos exo1}
+  \caption{Displacement over time of the first mass from its rest equilibrium position. The shape of the displacement complements what was suggested by the energy in \ref{energy exo1}, of a modified harmonic oscillator which is in accordance with the set-up of multiple couples harmonic oscillators.}
 \end{figure}
 
 \noindent
@@ -42,17 +42,17 @@ Using the power method, an eigen vector associated to the largest eigen value wa
 
 
 \begin{figure}[H]
-	\centering
-	\includegraphics[width=0.5\linewidth]{~/Documents/Common_Documents/ACP/DM1/ener_ex1_NM.png}
-	\label{ener exo1 NM}
-	\caption{Mechanical, potential, and kinetic energy of the system starting in the inital position given by an eigen vector and an intial velocity of $\Vec{\dot x} = \Vec 0$. Here, no dampening is happening oppositly to the set-up in section 1. Instead, one can clearly see that the kinetic and potential energies evolve following sine like functions, and once again the energy is conserved, this time with an energy of $E = \qty{8.415}{\joule}$. The amplitudes of the potential and kinetic energies alternativly reach a maximum and minimum of the total energy which is another sign that this is normal mode.}
+  \centering
+  \includegraphics[width=0.5\linewidth]{~/Documents/Common_Documents/ACP/DM1/ener_ex1_NM.png}
+  \label{ener exo1 NM}
+  \caption{Mechanical, potential, and kinetic energy of the system starting in the inital position given by an eigen vector and an intial velocity of $\Vec{\dot x} = \Vec 0$. Here, no dampening is happening oppositly to the set-up in section 1. Instead, one can clearly see that the kinetic and potential energies evolve following sine like functions, and once again the energy is conserved, this time with an energy of $E = \qty{8.415}{\joule}$. The amplitudes of the potential and kinetic energies alternativly reach a maximum and minimum of the total energy which is another sign that this is normal mode.}
 \end{figure}
 
 \begin{figure}[H]
-	\centering
-	\includegraphics[width=0.5\linewidth]{~/Documents/Common_Documents/ACP/DM1/pos_ex1_NM.png}
-	\label{pos exo1 NM}
-	\caption{Displacement of the first mass from its equilibrium over time. Similarly to the energy in the normal mode, this initial configuration induces a perfect sine like evolution of the displacement characteristic of a harmonic oscillator.}
+  \centering
+  \includegraphics[width=0.5\linewidth]{~/Documents/Common_Documents/ACP/DM1/pos_ex1_NM.png}
+  \label{pos exo1 NM}
+  \caption{Displacement of the first mass from its equilibrium over time. Similarly to the energy in the normal mode, this initial configuration induces a perfect sine like evolution of the displacement characteristic of a harmonic oscillator.}
 \end{figure}
 
 \noindent
@@ -67,61 +67,62 @@ Here a random vector $e$ was created with $L=100$ dimentions with values set ran
 
 \subsection{Statistics on large samples of vectors}
 
-A large number of vectors were generated and a statistic was made on their behavior which will be the focus of this subsection. Firstly, 4'000 vectors were generated with values between -1, and 1 again and still with $L=100$ dimensions. Their IPR's were computed and studied. Then, a similar simulation was made this time sampling over 4'000 generated vectors for each value of $W \in {0.5, 1, 2, 4, 6}$ where the values taken by the vectors could range from [-W/2; W/2]. The energy of each sample was also computed according to $E = \langle \psi | \hat H | \psi \rangle$ where $\psi$ is the eigen vector of the randomly generated vector. Since the eigen vectors are normalized, this operation results in $E = \lambda$ where $\lambda$ is the eigen value associated to $\psi$.
+A large number of vectors were generated and a statistic was made on their behavior which will be the focus of this subsection. Firstly, 10'000 vectors were generated with values between -1, and 1 again and still with $L=100$ dimensions. Their IPR's were computed and studied. Then, a similar simulation was made this time sampling over 10'000 generated vectors for each value of $W \in {0.5, 1, 2, 4, 6}$ where the values taken by the vectors could range from [-W/2; W/2]. The energy of each sample was also computed according to $E = \langle \psi | \hat H | \psi \rangle$ where $\psi$ is the eigen vector of the randomly generated vector.
 
 \begin{figure}[H]
-	\centering
-	\label{histo IPR}
-	\begin{subfigure}[t]{0.45\linewidth}
-		\centering
-		\includegraphics[width=\linewidth]{~/Documents/Common_Documents/ACP/DM1/IPR_occ.png}
-	\end{subfigure}
-	\hfill
-	\begin{subfigure}[t]{0.45\linewidth}
-		\centering
-		\includegraphics[width = \linewidth]{~/Documents/Common_Documents/ACP/DM1/IPR_occ_gauss.png}
-	\end{subfigure}
+  \centering
+  \label{histo IPR}
+  \begin{subfigure}[t]{0.45\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{~/Documents/Common_Documents/ACP/DM1/IPR_occ.png}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[t]{0.45\linewidth}
+    \centering
+    \includegraphics[width = \linewidth]{~/Documents/Common_Documents/ACP/DM1/IPR_occ_gauss.png}
+  \end{subfigure}
 
-	\caption{Histogram of the value of the IPR for $W = 2$ over 4'000 samples. This distribution has a mean of $\langle IPR \rangle = 0.214$ and $Var(IPR) = \qty{0.0024}{}$. On the left is the same distribution rescaled such that it is a distribution and fitted with a Gaussian of same mean and standard deviation as well as $\Gamma$, B, and log-Normal distributions. 125 bins were used.}
+  \caption{Histogram of the value of the IPR for $W = 2$ over 10'000 samples. This distribution has a mean of $\langle IPR \rangle = 0.0285$ and $Var(IPR) = \qty{1.05e-5}{}$. On the left is the same distribution rescaled such that it is a distribution and fitted with a Gaussian of same mean and standard deviation as well as $\Gamma$, B, and log-Normal distributions.}
 \end{figure}
 
 
 \noindent
-The Gaussian, although similar, is clearly not the same distribution as the histogram: the histogram does not have its peak centered on its mean. The asymmerty of the histogram hints to either a  $B$, $\Gamma$, or log-normal distribution which have this property. After fitting the respective density functions, visually, it can be assessed that the distribution is most well-fitted by a beta distribution which has this forward leaning mean, however, it falls short on amplitude. This can be due to the histograms fineness which could let believe that the distribution has a higher maximum than it does because of the bin size capturing surrounding values, this could be verified using a larger simulation. The gaussian and log-normal distributions, although having a closer amplitude don't follow well the shape of the distribution. The true distribution is maybe not well defined by "famous" distributions or may not even have a mathematical formulation, but visually, the $B$ distribution seems to approximate it quite well. \\ \\
+The Gaussian, although similar, is clearly not the same distribution as the histogram: the histogram does not have its peak centered on its mean. The heavier tail of the histogram hints to either B, $\Gamma$, or log-normal distribution which have this property. After fitting the respective density functions, visually, it can be assessed that the distribution is most well-fitted by the log-normal distribution, then followed by the $\Gamma$ distribution, then Gaussian, and finally the B distribution which falls short on amplitude and accentuates too much the earlier values. In conclusion, the best fit found here is a log-normal distribution of parameters : standard deviation $s = 0.113$, shift $loc = 0$, and scale $scale=0.028$. \\ \\
+
 \noindent
 Similarly, a histogram of the energy was made and fitted.
 
 
 \begin{figure}[H]
-	\centering
-	\begin{subfigure}[t]{0.45\linewidth}
-		\centering
-		\includegraphics[width=\linewidth]{~/Documents/Common_Documents/ACP/DM1/ener_occ.png}
-		\label{histo ener}
-	\end{subfigure}
-	\hfill
-	\begin{subfigure}[t]{0.45\linewidth}
-		\centering
-		\includegraphics[width = \linewidth]{~/Documents/Common_Documents/ACP/DM1/ener_occ_gauss.png}
-	\end{subfigure}
-	\caption{Histogram of the energy associated to the eigen vectors of the same 4'000 samples as in Fig.5. On the right, the histogram rescaled as to be a normalizer distribution and fitted with a Gaussian distribution. 125 bins were used here aswell.}
+  \centering
+  \begin{subfigure}[t]{0.45\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{~/Documents/Common_Documents/ACP/DM1/ener_occ.png}
+    \label{histo ener}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[t]{0.45\linewidth}
+    \centering
+    \includegraphics[width = \linewidth]{~/Documents/Common_Documents/ACP/DM1/ener_occ_gauss.png}
+  \end{subfigure}
+  \caption{Histogram of the energy associated to the eigen vectors of the same 10'000 samples as in Fig.5. On the right, the histogram rescaled as to be a normalizer distribution and fitted with a Gaussian distribution}
 \end{figure}
 
 \noindent
 For the energy, the distribution is much more symmetric and sparse in value compared to the IPR values. This symmetry in the distribution allows it to be approached by a Gaussian accuratly with mean $\mu_E = \qty{2.486}{\joule}$ and variance $Var(E) = \qty{0.086}{\joule}$, however, the histogram seems slightly more "pointed" than a Gaussian which could suggest that the real distribution is again not quite a Gaussian.
 
 \noindent
-Finally, a study of the influence of the size of the set in which the values of the random vectors can take has on the IPR values. 4'000 samples were taken for each value of $W \in {0.5, 1, 2, 4, 6}$. The mean value of the IPR values are graphed in the following figure.
+Finally, a study of the influence of the size of the set in which the values of the random vectors can take has on the IPR values. 10'000 samples were taken for each value of $W \in {0.5, 1, 2, 4, 6}$. The mean value of the IPR values are graphed in the following figure.
 
 
 \begin{figure}[H]
-	\centering
-	\includegraphics[width=0.5\linewidth]{~/Documents/Common_Documents/ACP/DM1/IPR_W.png}
-	\label{w variable}
-	\caption{Mean value of the IPR of the samples as a function of the value of $W$. The errorbar's magnitude being given by the standard deviation of the distribution.}
+  \centering
+  \includegraphics[width=0.5\linewidth]{~/Documents/Common_Documents/ACP/DM1/IPR_W.png}
+  \label{w variable}
+  \caption{Mean value of the IPR of the samples as a function of the value of $W$. The errorbar's magnitude being given by the standard deviation of the distribution.}
 
-	\noindent
-	The mean value fo the IPR for each value of $W$ increases with $W$ but is hard to tell if it will continue to increase all the way up to near $\langle IPR \rangle$, or if it simply caps off at a much lower value which it would converge towards (or even another behavior). This tendency within this span of values of $W$, shows that the larger the range in which the random vector can select a value, the more localized the state is.
+  \noindent
+  The mean value fo the IPR for each value of $W$ increases with $W$ but is hard to tell if it will continue to increase all the way up to near $\langle IPR \rangle$, or if it simply caps off at a much lower value which it would converge towards (or even another behavior). This tendency within this span of values of $W$, shows that the larger the range in which the random vector can select a value, the more localized the state is.
 \end{figure}
 
 
