@@ -7,7 +7,8 @@
 #include <vector>
 #include "customMath.hpp"
 
-long unsigned int fact(unsigned int const& x){
+namespace  CM {
+long unsigned int fact_int(unsigned int const& x){
     long unsigned int res = 1;
     if (x == 0) return 1;
     for (int i(1); i <= x; ++i) {
@@ -22,7 +23,7 @@ double fact(double const& x){
         std::cerr << "Error : evaluating Gamma function at asymptote : " << x- ceil(x) << std::endl;
     }
     if(x > 1-epsilon && x < 1+epsilon ) return 1.;
-    double res = fact(static_cast<unsigned int>(floor(x)));
+    double res = fact_int(static_cast<unsigned int>(floor(x)));
     double xLeft = x -floor(x);
     std::cout << "x left = " << xLeft << std::endl;
     if(xLeft == 0) return res;
@@ -50,18 +51,18 @@ double risingFact(double const& a, double const& n){
     }
     return res;
 }
-
+}
 
     hyperGeo::hyperGeo(std::variant<double, std::string> const& ident, double const& prefact, std::vector<double> const& top_, std::vector<double> const& bot_)
     : prefactor(prefact), top(top_), bot(bot_) {}
 
     void hyperGeo::applyDeriv (){
         for (size_t i(0); i < top.size(); i++){
-            prefactor *= risingFact(top.at(i), ordreDeriv);
+            prefactor *= CM::risingFact(top.at(i), ordreDeriv);
             top.at(i) += ordreDeriv;
         }
         for (size_t i(0); i < bot.size(); ++i){
-            prefactor /= risingFact(bot.at(i), ordreDeriv);
+            prefactor /= CM::risingFact(bot.at(i), ordreDeriv);
             bot.at(i) += ordreDeriv;
         }
     }
@@ -74,13 +75,13 @@ double risingFact(double const& a, double const& n){
             std::cout << "iteration " << n <<" " << res <<  std::endl;
             double interRes = 1.;
             for(auto const& coef : top){
-                interRes *= risingFact(coef, n);
+                interRes *= CM::risingFact(coef, n);
             }
             for (auto const& coef : bot){
-                interRes /= risingFact(coef, n);
+                interRes /= CM::risingFact(coef, n);
             }
             interRes *= pow(x, n);
-            interRes /= fact(n);
+            interRes /= CM::fact(n);
             res += interRes;
             ++n;
         }

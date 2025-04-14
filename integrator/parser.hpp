@@ -4,6 +4,7 @@
 #include"tokenization.hpp"
 #include <algorithm>
 #include <array>
+#include <csignal>
 #include <fstream>
 #include <ostream>
 #include <span>
@@ -44,6 +45,8 @@ private:
     std::vector<FinalExpr*> finalExpr;
     std::string outputString;
     std::vector<std::pair<std::string, std::array<double, 2>>> varRanges;
+    std::string rangeDeclarationStr;
+    std::string headStr;
 
     [[nodiscard]] inline std::optional<Token> peek(size_t ahead = 0) const {
         if(m_index+ahead >= currentExpr->tokenList.size()){return{};}
@@ -60,7 +63,7 @@ private:
         exit(EXIT_FAILURE);
     }
 
-    std::optional<std::unique_ptr<TokenNode>> createNodeFromOp (std::span<Token> const tokens, std::vector<TokenType> const& operators) const{
+    [[nodiscard]]  std::optional<std::unique_ptr<TokenNode>> createNodeFromOp (std::span<Token> const tokens, std::vector<TokenType> const& operators) const{
         size_t i = 0;
         std::cout << "Tokens size = " << tokens.size() << std::endl;
         while (i < tokens.size()) { // here I m reading through peek but peek is looking at the current expression and not the subspan, need to replace all the peek by manual .at() checks
@@ -71,7 +74,7 @@ private:
                     auto root = std::make_unique<TokenNode>(tokens[i]);
                     std::cout << "Containing operator : " << static_cast<int>(tokens[i].type) << std::endl;
 
-                    if (i == 0 || i == tokens.size() - 1) {
+                    if ((i == 0 || i == tokens.size() - 1) && op != TokenType::sub) { // add a negative number check
                         std::cerr << "Error: operator all alone (just like you)\n";
                         std::cerr.flush();
                         exit(EXIT_FAILURE);
@@ -91,15 +94,6 @@ private:
     }
 
 
-    std::unique_ptr<TokenNode> parse(expression const parsedExpr){
-        currentExpr = new expression(parsedExpr);
-        parsePar(currentExpr->tokenList);
-        parseFunctions();
-        std::unique_ptr<TokenNode> root = parse_expr(currentExpr->tokenList);
-        delete currentExpr;
-        currentExpr = nullptr;
-        return root;
-    }
 
     size_t findRange(){
         size_t counter(0);
@@ -132,15 +126,65 @@ private:
             toWrite += " {";
             for(int i (0); i < Npoints; ++i){
                 if(i > 0) toWrite +=", ";
-                toWrite+= std::to_string(beginRange + i*(endRange -beginRange)/Npoints);
-
+                toWrite+= std::to_string(beginRange + i*(endRange -beginRange)/(Npoints-1));
             }
             toWrite +="};\n";
-            outputString += toWrite;
+            rangeDeclarationStr += toWrite;
             m_index = 0;
         }
         delete currentExpr;
         return counter;
+    }
+
+    std::string parseGraphing (){
+        if(peek().has_value() && peek().value().type == TokenType::graph){
+            consume(); // consume the graph token
+            expect(TokenType::Lspar);
+            short unsigned  int parCounter = 1;
+            std::vector<Token> buffer;
+
+            do {
+                if (peek().value().type == TokenType::Rspar) --parCounter;
+                if (peek().value().type == TokenType::Lspar) ++parCounter;
+                if(parCounter > 0) buffer.push_back(consume());
+            } while (peek().has_value() && parCounter > 0);
+            expect(TokenType::Rspar); // check that it exists with the parCounter being reached at 0 and not because we ran out of tokens
+            writeGraphing(parse_expr(buffer));
+        }
+    }
+
+    void parsePower() {
+
+        std::cout << "Parsing powers " << currentExpr->tokenList.size() << std::endl;
+        std::cout.flush();
+        m_index = currentExpr->tokenList.size()-1;
+        std::cout << m_index << std::endl;
+        do{
+            if(peek().has_value() && peek().value().type == TokenType::pow){
+                std::vector<Token> expr = {currentExpr->tokenList.at(m_index-1), currentExpr->tokenList.at(m_index + 1)};
+                currentExpr->tokenList.erase(currentExpr->tokenList.begin()+ m_index -1, currentExpr->tokenList.begin()+m_index + 2);
+                currentExpr->tokenList.insert( currentExpr->tokenList.begin()+m_index -1, Token({.type = TokenType::pow, .expr = new std::vector<Token>(expr)}));
+                --m_index;
+            }
+        } while(m_index == 0 ? m_index= 0 : m_index--);
+    }
+
+
+
+    void parseFact() {
+
+        std::cout << "Parsing factorials " << currentExpr->tokenList.size() << std::endl;
+        std::cout.flush();
+        m_index = currentExpr->tokenList.size()-1;
+        std::cout << m_index << std::endl;
+        do{
+            if(peek().has_value() && peek().value().type == TokenType::fact){
+                std::vector<Token> expr = {currentExpr->tokenList.at(m_index-1)};
+                currentExpr->tokenList.erase(currentExpr->tokenList.begin()+ m_index -1, currentExpr->tokenList.begin()+m_index+1);
+                currentExpr->tokenList.insert( currentExpr->tokenList.begin()+m_index -1, Token({.type = TokenType::fact, .expr = new std::vector<Token>(expr)}));
+                --m_index;
+            }
+        } while(m_index == 0 ? m_index= 0 : m_index--);
     }
 
 public:
@@ -164,6 +208,7 @@ public:
                 currentExpr = new expression(exprs[i]);
                 parseFunctions();
                 parsePar(currentExpr->tokenList);
+
                 finalExpr.push_back(new FinalExpr(std::move(parse_expr(currentExpr->tokenList))));
                 delete currentExpr;
             }
@@ -181,6 +226,17 @@ public:
         std::cout << "Finished parsing !" << std::endl;
     }
 
+    std::unique_ptr<TokenNode> parse(expression const& parsedExpr){
+        currentExpr = new expression(parsedExpr);
+        parsePar(currentExpr->tokenList);
+        parseFunctions();
+        parseFact();
+        parsePower();
+        std::unique_ptr<TokenNode> root = parse_expr(currentExpr->tokenList);
+        delete currentExpr;
+        currentExpr = nullptr;
+        return root;
+    }
     void seperateExpr (){
         std::cout << "Seperating expression\n";
         m_index = 0;
@@ -202,18 +258,19 @@ public:
         if (tokens.size() > 1){
 
             std::cout << "Searching for + and - ...\n" ;
-            auto root1 = createNodeFromOp(tokens, {TokenType::add, TokenType::sub});
-            if(root1.has_value()){return std::move(*root1);}
+            if(auto root1 = createNodeFromOp(tokens, {TokenType::add, TokenType::sub})){
+                return std::move(*root1);
+            }
 
             std::cout << "Searching for * and / ...\n" ;
-            auto root2 = createNodeFromOp(tokens, {TokenType::mult, TokenType::div});
-            if(root2.has_value()){return std::move(*root2);}
+            if(auto root2 = createNodeFromOp(tokens, {TokenType::mult, TokenType::div})){
+                return std::move(*root2);
+            }
 
-            std::cout << "Searching for ! ...\n" ;
-            auto root3 = createNodeFromOp(tokens, {TokenType::fact});
-            if(root3.has_value()){return std::move(*root3);}
+            std::cerr << "Error : Something went wrong while parsing, two adjacent tokens aren't seperated by an operator\n";
+            exit(EXIT_FAILURE);
 
-        } else {std::cout << "Tokens is size 1, filling in the node\n"; }
+        } else {std::cout << "Tokens is size 1, filling in the node\n";}
         return std::make_unique<TokenNode>(tokens[0]); //place Holder
     }
 
@@ -279,7 +336,7 @@ public:
         m_index = 0;
         if (peek().has_value() && peek().value().type == TokenType::Let){
             consume(); //consume the 'Let'
-            std::string name = expect(TokenType::variable).value_or();
+            std::string name = expect(TokenType::variable).value_or(); //get identifier
             expect(TokenType::equal);
             std::vector<Token> val;
             while(peek().has_value()){
@@ -287,6 +344,8 @@ public:
             }
             delete currentExpr;
             outputString += declareVar(name, parse(expression(val)));
+            varList.push_back(var(name, findDependencies(val)));
+
         } else {std::cout << "not a declaration, moving on\n";}
     }
 
@@ -332,13 +391,41 @@ public:
         return  token==TokenType::log || token==TokenType::exp;
     }
 
-    void writeInCfile(std::ofstream& outputfile){
+    std::string writeInCfile() const {
         //applying on the currentExpression
         //get each node of the parse tree of the expression from left to right bottom to top
-        outputfile << outputString;
+        return outputString;
+    }
+
+    std::string writeHead() const {
+        return headStr;
     }
 
     std::vector<std::pair<std::string, std::array<double, 2>>> getRange() const {
         return varRanges;
     }
+
+    bool isARangeVar(std::string const& ident)const{
+        for(auto const& var : varRanges){
+            if(ident == var.first) return true;
+        }
+        return false;
+    }
+
+    [[nodiscard]] std::string writeRangeVars () const{
+        return rangeDeclarationStr;
+    }
+    inline std::vector<var> getVarList () const {
+      return varList;
+    }
+
+    std::vector<std::string> findDependencies (std::vector<Token> const& tokenList) const{
+      std::vector<std::string> depens = {};
+      for (Token const& token : tokenList){
+        if (token.type == TokenType::variable){
+          depens.push_back(token.value_or()); 
+        }
+      }
+    return depens;
+  } 
 };

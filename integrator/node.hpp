@@ -43,9 +43,9 @@ public:
  //       std::cerr << "Error : attempting to access node Data : regular node does not contain data\n";
  //       exit(EXIT_FAILURE);
  //   }
-    inline virtual Token Data(){ std::cerr << "you fucked up\n"; exit(EXIT_FAILURE);}
+    inline virtual Token Data() = 0;
 
-    virtual std::string display() const{return "Kill yourself, now\n";}
+    virtual std::string display() const = 0;
 
     friend std::ostream& operator<<(std::ostream& output, Node const& obj);
 };
@@ -72,6 +72,7 @@ public:
         ss << static_cast<int>(this->data.type);
         return ss.str();
     }
+
 };
 /*
 class ExprNode : public Node {
@@ -103,6 +104,8 @@ class FuncNode :public Node {
 private:
     TokenType identifier;
 public:
-    FuncNode(TokenType const& type, std::unique_ptr<Node> _left = nullptr, std::unique_ptr<Node> _right = nullptr)
-    : identifier(type), Node(std::move(_left), std::move(_right)) {}
+    explicit FuncNode(TokenType const& type, std::unique_ptr<Node> _left = nullptr, std::unique_ptr<Node> _right = nullptr)
+    : identifier(type), Node(std::move(_left), std::move(_right)) {
+        this->type = nodeType::funcNode;
+    }
 };

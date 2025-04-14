@@ -15,15 +15,13 @@ class var {
 
 private:
     std::string name;
-    expression* value;
+  std::vector<std::string> dependencies;
 public:
-    explicit var (std::string _name, expression* val) : name(_name), value (val){}
-    ~var(){
-        value = nullptr;
-    }
+    explicit var (std::string _name, std::vector<std::string> _dependencies) : name(_name), dependencies(_dependencies){}
+    ~var()=default;
 
-    inline expression* getVal() const{
-        return value;
+    inline std::vector<std::string> getDependencies() const{
+        return dependencies;
     }
     inline std::string getName() const {return name;}
 };

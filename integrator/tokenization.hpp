@@ -1,5 +1,6 @@
 #pragma once
 
+#include "constants.hpp"
 #include <cctype>
 #include <cstddef>
 #include <cstdlib>
@@ -13,7 +14,7 @@
 
 
 //                      0     1     2     3     4      5    6   7       8         9     10      11     12   13     14  15   16   17    18     19     20   21
-enum class TokenType {func, expr, Deriv, col, comma, semi, Let, exp, float_lit, Lpar, Rpar, variable, log, mult, add, sub, div, pow, equal, Lspar, Rspar, fact, print};
+enum class TokenType {func, expr, Deriv, col, comma, semi, Let, exp, float_lit, Lpar, Rpar, variable, log, mult, add, sub, div, pow, equal, Lspar, Rspar, fact, print, graph};
 
 struct Token {
     TokenType type;
@@ -32,7 +33,21 @@ struct Token {
         }
         std::cerr << "Error : Trying to retrieve non-existant expression\n";
         exit(EXIT_FAILURE);
-    }
+        }
+
+        [[nodiscard]] bool operator==(Token const& other) const {
+            if (expr.has_value() && other.expr.has_value()) {
+                return this->type == other.type && this->value_or()==other.value_or() && this->getExpr_or()==other.getExpr_or();
+            }
+            if(expr.has_value() ^ other.expr.has_value()){
+                return false;
+            }
+            return this->type == other.type && this->value_or()==other.value_or();
+        }
+
+        [[nodiscard]] inline bool operator<(Token const& other) const {
+            return this->type < other.type;
+        }
 };
 
 class Tokenizer {
@@ -56,6 +71,17 @@ private:
     }
 
 public:
+
+    [[nodiscard]] inline std::vector<std::string> getParamList () const{
+        std::vector<std::string> strVec;
+        for(auto var : variableList){
+            if(var.second){
+                strVec.push_back(var.first);
+            }
+        }
+        return strVec;
+    }
+
     inline Tokenizer(const std::string src) : m_src(src){}
 
     inline std::vector<Token> tokenize() {
@@ -92,6 +118,18 @@ public:
                 } else if (buffer == "print"){
                     tokens.push_back({.type = TokenType::print});
                     buffer.clear();
+                } else if(buffer == "graph"){
+                    tokens.push_back({.type = TokenType::graph});
+                    buffer.clear();
+                } else if (buffer == "pi"){
+                    tokens.push_back({.type = TokenType::float_lit, .value = std::to_string(pi)});
+                    buffer.clear();
+                }  else if (buffer == "e"){
+                    tokens.push_back({.type = TokenType::float_lit, .value = std::to_string(e)});
+                    buffer.clear();
+                }  else if (buffer == "inf"){
+                    tokens.push_back({.type = TokenType::float_lit, .value = std::to_string(EHN)});
+                    buffer.clear();
                 } else {
                     for (auto const& variable : variableList){
                         if (buffer == variable.first) {
@@ -114,8 +152,11 @@ public:
                 }
             }
             else if(std::isdigit(peek().value())) {
+                bool foundDecimal = false;
                 buffer.push_back(consume());
-                while(peek().has_value() && std::isdigit(peek().value())){
+                while(peek().has_value() && std::isdigit(peek().value()) || peek().value() == '.'){
+                    if(peek().value() == '.' && foundDecimal) {std::cerr << "Error : second '.' found in number\n"; exit(EXIT_FAILURE);}
+                    if(peek().value() == '.') foundDecimal=true;
                     buffer.push_back(consume());
                 }
                 std::cout << "New number added! " << m_index << std::endl;
