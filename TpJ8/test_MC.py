@@ -61,14 +61,13 @@ plt.errorbar(heights, inv_currents, yerr=incert_currents, fmt='x', color='b', al
 
 # Plot the best-fit curve for measured data
 fitted_heights = np.linspace(min(heights), max(future_heights), 100)
-plt.plot(fitted_heights, model_func(fitted_heights, *popt), 'g-', label="Best-Fit Model")
 
 print(f'fit quadratic CIC = ', *popt)
 
-plt.fill_between(future_heights, mean_predictions - std_predictions, 
+plt.fill_between(future_heights, mean_predictions - std_predictions,
                  mean_predictions + std_predictions, color='r', alpha=0.3, label="Predicted Uncertainty (1σ)")
 
-plt.fill_between(heights, mean_inv_current - std_inv_current, 
+plt.fill_between(heights, mean_inv_current - std_inv_current,
                  mean_inv_current + std_inv_current, color='b', alpha=0.3, label="Interpolated uncertainty (1σ)")
 plt.axhline(y = 0, c='k', linestyle='--')
 plt.plot(future_heights, model_func(future_heights, 0, orderCIC[0], orderCIC[1]), 'r-.', label=f'linear extrapolation from last 2 points')
@@ -123,12 +122,11 @@ plt.errorbar(heights, inv_hpt, yerr=incert_hpt, fmt='x', color='b', label="Measu
 
 # Plot the best-fit curve for measured data
 fitted_heights = np.linspace(min(heights), max(future_heights), 100)
-plt.plot(fitted_heights, model_func(fitted_heights, *popt), 'g-', label="Best-Fit Model")
 
-plt.fill_between(future_heights, mean_predictions - std_predictions, 
+plt.fill_between(future_heights, mean_predictions - std_predictions,
                  mean_predictions + std_predictions, color='r', alpha=0.3, label="Predicted Uncertainty (1σ)")
 
-plt.fill_between(heights, mean_inv_hpt - std_inv_hpt, 
+plt.fill_between(heights, mean_inv_hpt - std_inv_hpt,
                  mean_inv_hpt + std_inv_hpt, color='b', alpha=0.3, label="Interpolated uncertainty (1σ)")
 plt.axhline(y = 0, c='k', linestyle='--')
 plt.plot(future_heights, model_func(future_heights, 0, orderCF[0], orderCF[1]), 'r-.', label=f'linear extrapolation from last 2 points')
