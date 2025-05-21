@@ -17,8 +17,13 @@ def fittingFunction (t: np.array, a:float, b:float, c:float, d:float, e:float) -
 
 
 def build_sparse_K (k : np.array(float)) -> any:
-    centDiag: np.array(float) = -k - np.concatenate((k[1:], [k[0]])) #wraps up the vector by one
+    centDiag: np.array(float) = -k - np.concatenate((k[1:], [k[0]]))
     return sp.sparse.diags(diagonals=(k[0],k[1:], centDiag, k[1:], k[0]), offsets=(-len(k)+1,-1,0,1, len(k)-1), format='csr')
+
+# def build_sparse_K (k : np.array(float)) -> any:
+#     centDiag: np.array(float) = -k - np.roll(k, -1)
+#     return sp.sparse.diags(diagonals=(k[:-1], centDiag, np.roll(k,-1)[0:]), offsets=(-1,0,1), format='csr')
+
 
 def integrate(x:np.array, xdot:np.array, K:any, t:float, dt:float) -> tuple[np.array, np.array, float] :
     newX = x + xdot*dt + (K@x *dt**2) /2.
@@ -32,8 +37,8 @@ def energy(x:np.array(float), xdot:np.array(float), t:float, K:any, m:np.array =
     ener: float = 0.
     kin: float = 0.
     pot:float = 0.
-    kin += np.sum(np.dot(m,xdot**2))/2. # K = 1/2 mv^2
-    pot -= np.sum(x.T@K@ x)/2. # U = 1/2 <x|K|x>
+    kin += np.sum(np.dot(m,xdot**2))/2.
+    pot -= np.sum(x.T@K@ x)/2.
     ener = kin + pot
     return kin, pot, ener
 
@@ -85,8 +90,6 @@ def runSimulation(tFinal, dt, x, xdot, K)->tuple[list, list, list, list, list, l
 
 def __main__ () ->None :
 
-
-# checking if the correct number of files are given and tries to open them and checks if outputs exist already
     if len(sys.argv) != 5:
         raise ValueError("Did not provide all files. Aborting")
     _, POSITION_FILE, K_FILE, TIME, STEP = sys.argv
@@ -115,19 +118,18 @@ def __main__ () ->None :
     K = build_sparse_K(k)
     xdot: np.array = np.zeros_like(x, dtype=float)
 
-    times, pos, vel, ener, kin, pot, finalPos = runSimulation(tFinal, dt, x, xdot, K) #runs everything
+    times, pos, vel, ener, kin, pot, finalPos = runSimulation(tFinal, dt, x, xdot, K)
     eigVal, eigVect = power_method(K)
     xEig = eigVect
     xdot = np.zeros_like(xEig, dtype=float)
 
-    timesNM, posNM, velNM, enerNM, kinNM, potNM, _ = runSimulation(tFinal, dt, xEig, xdot, K) #runs everything but in normal mode
+    timesNM, posNM, velNM, enerNM, kinNM, potNM, _ = runSimulation(tFinal, dt, xEig, xdot, K)
 
-    writeFiles(pos, times[-1], eigVect, X_RETURN_FILE, NM_FILE) #write out the data in the specified files
+    writeFiles(pos, times[-1], eigVect, X_RETURN_FILE, NM_FILE)
 
     print("Fidelities of NM vector : ", np.abs(np.dot(xEigTh, xEig))**2)
     print("Delta in energy are (not NM/ NM): ", np.max(ener)-np.min(ener), np.max(enerNM)-np.min(enerNM))
-
-    _, energy = plt.subplots(constrained_layout=True) #plots the kinetic, potential, total energy
+    _, energy = plt.subplots(constrained_layout=True)
     energy.plot(times, ener, 'bx', label='E')
     energy.plot(times, pot, 'r3', label = 'U')
     energy.plot(times, kin, 'kD', label = 'T')
@@ -138,13 +140,13 @@ def __main__ () ->None :
     energy.grid()
     energy.legend()
 
-    _, pos_t = plt.subplots(constrained_layout=True) #plots the displacement of the first mass
+    _, pos_t = plt.subplots(constrained_layout=True)
     pos_t.plot(times, pos, 'k-x')
     pos_t.set_xlabel(f't [s]')
     pos_t.set_ylabel(r'$x_1$ [m]')
     pos_t.grid()
 
-    _, energyNM = plt.subplots(constrained_layout=True) # same but with the normal mode as an initial condition
+    _, energyNM = plt.subplots(constrained_layout=True)
     energyNM.plot(timesNM, enerNM, 'b-x', label='E')
     energyNM.plot(timesNM, potNM, 'r-x', label = 'U')
     energyNM.plot(timesNM, kinNM, 'k-x', label = 'T')

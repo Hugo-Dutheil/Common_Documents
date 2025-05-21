@@ -28,12 +28,15 @@ def shiftedPower(H: np.ndarray, e: np.array, t: float, tol: float = 1e-6, max_it
         guess = H_shifted@guess
         guess /= np.linalg.norm(guess)
         newLam = np.dot(guess,(H_shifted @guess))/(np.dot(guess,guess))
-        if np.linalg.norm(guess-prevGuess) < tol: # if I checked with the eigen value, I don't converge on the vector precisely enough to match the test on the samll entries
+        # if np.abs(lam- newLam) < tol :
+        if np.linalg.norm(guess-prevGuess) < tol:
             lam = newLam
+#            print(i)
             break
         lam = newLam
         prevGuess = guess
-    return lam+mu, guess #reshifts the eigenvalue
+#    print('From shiftedPOwer', np.all(np.isclose(H@guess, (lam+mu)*guess)))
+    return lam+mu, guess
 
 def findIPR (psy: np.array) -> float :
     return np.sum((psy)**4)
@@ -44,13 +47,21 @@ def computeIPRandEnerofEV (H: np.ndarray, e: np.array, t: float, tol: float = 1e
     return findIPR(eigVect), lam
 
 def createRealizations (L: int, W: float, M: int, t: float) -> tuple[np.array, np.array] :
+    print("I was called")
     loci = np.random.uniform(-W/2, W/2, (M, L))
     IPRs: np.array = np.zeros(M)
     ener: np.array = np.zeros(M)
+    iteration = 0
     for i in range(len(loci)) :
+#        iteration += 1
+#        print(iteration)
         H = build_hamiltonian(loci[i], t)
         IPRs[i], ener[i] = computeIPRandEnerofEV(H, loci[i], t)
+
     return IPRs, ener
+
+def energy (H: np.ndarray, v: np.array) -> float:
+    return v.T@(H@v)
 
 def writeFile(vect: np.array(float), outputFile) -> None :
     with open(outputFile, 'w') as f :
@@ -59,7 +70,7 @@ def writeFile(vect: np.array(float), outputFile) -> None :
 
 def __main__ () -> None :
 
-    #once again, checks files and arguments
+
     OUTPUT_FILE = "eigvect_max.txt"
     if len(sys.argv) != 2 :
         raise ValueError(f"Wrong number of arguments, expecting 2 inputs {len(sys.argv)} were given. Aborting")
@@ -70,8 +81,6 @@ def __main__ () -> None :
     if (not os.path.isfile("eigvect_max.txt")) :
         with open(OUTPUT_FILE, 'w') as f :
             pass   # creates the file if it doesn't exist, I had problems with creating and writing in it immediatly in my write function
-
-
     t: float = 1.
     eig = np.loadtxt("eigvect_test.txt")
     eig = eig.flatten()
@@ -81,14 +90,14 @@ def __main__ () -> None :
     writeFile(np.array(eigVectMax), OUTPUT_FILE)
     psy: np.array = np.random.uniform(-1., 1., 100)
     H = build_hamiltonian(psy, t)
-    print('the IPR of the largest eigen vector of psy is ', computeIPRandEnerofEV(build_hamiltonian(psy, t),psy,t)[0])
-    print('fidelity of the eigen vector = ', np.linalg.norm(np.dot(eig,eigVectMax)))
+    print(f'the IPR of the largest eigen vector of psy is ', computeIPRandEnerofEV(build_hamiltonian(psy, t),psy,t)[0])
+    print(f'fidelity of the eigen vector = ', np.linalg.norm(np.dot(eig,eigVectMax)))
 
 
-    IPRs, ener = createRealizations(100, 2,  4000, t) #creates 4000 realizations of size 100 with W = 2 and gets back the IPR and energy
+    IPRs, ener = createRealizations(100, 2,  4000, t)
     IPR_var = []
     Ws = [.5, 1., 2., 4., 6.]
-    [IPR_var.append(createRealizations(100, W, 4000, t)[0]) for W in Ws] # IPR with varying W value
+    [IPR_var.append(createRealizations(100, W, 4000, t)[0]) for W in Ws]
     IPR_var = np.array(IPR_var)
     IPR_varMean = np.apply_along_axis(np.mean, arr=IPR_var, axis=1)
     IPR_varVar = np.array([np.sum((IPR_var[i,:]-IPR_varMean[i])**2)/len(IPR_var[i,:]) for i in range(len(Ws)) ])
@@ -101,7 +110,7 @@ def __main__ () -> None :
     IPRAverage.grid(True)
 
 
-    _, dist_hist = plt.subplots(constrained_layout=True) # IPR histogram
+    _, dist_hist = plt.subplots(constrained_layout=True)
     dist_hist.hist(IPRs, bins=125)
     dist_hist.axvline(x=np.mean(IPRs), color='k', linestyle='--', label='mean')
     varIPR = np.sum((np.array(IPRs)-np.mean(IPRs))**2)/len(IPRs)
@@ -112,7 +121,7 @@ def __main__ () -> None :
     dist_hist.grid(True)
     dist_hist.legend()
 
-    _, ener_hist = plt.subplots(constrained_layout=True) #energy histogram
+    _, ener_hist = plt.subplots(constrained_layout=True)
     ener_hist.hist(ener, bins=125)
     ener_hist.axvline(x=np.mean(ener), color='k', linestyle='--', label='mean')
     varEner = np.sum((np.array(ener)-np.mean(ener))**2)/len(ener)
@@ -124,14 +133,14 @@ def __main__ () -> None :
     ener_hist.legend()
 
 
-    _, gaussianApprox_ener  = plt.subplots(constrained_layout=True) # gaussian fit of the energy
+    _, gaussianApprox_ener  = plt.subplots(constrained_layout=True)
     gaussianApprox_ener.hist(ener, bins=125, density=True)
     gaussianApprox_ener.plot(np.linspace(np.min(ener), np.max(ener), 100), sp.stats.norm.pdf(np.linspace(np.min(ener), np.max(ener), 100), np.mean(ener), np.sqrt(varEner)))
     gaussianApprox_ener.set_xlabel(f'E [J]')
     gaussianApprox_ener.set_ylabel(f'Occurences')
     gaussianApprox_ener.grid(True)
 
-    _, gaussianApprox_dist  = plt.subplots(constrained_layout=True) #the different fits for the IPR distribution
+    _, gaussianApprox_dist  = plt.subplots(constrained_layout=True)
     gaussianApprox_dist.hist(IPRs, bins=125, density=True, alpha=0.5)
     betaApprox = sp.stats.beta.pdf(np.linspace(np.min(IPRs), np.max(IPRs), 100), *sp.stats.beta.fit(IPRs, floc=0))
     gaussianApprox_dist.plot(np.linspace(np.min(IPRs), np.max(IPRs), 100), betaApprox, 'm--', label='beta fit')
@@ -144,6 +153,10 @@ def __main__ () -> None :
     gaussianApprox_dist.set_ylabel(f'Occurences')
     gaussianApprox_dist.grid(True)
     gaussianApprox_dist.legend()
+
+
+    print(np.mean(ener), varEner, np.mean(IPRs), varIPR)
+    print(*sp.stats.gamma.fit(IPRs),*sp.stats.lognorm.fit(IPRs) )
 
     plt.show()
 

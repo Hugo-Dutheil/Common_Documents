@@ -1,0 +1,133 @@
+\documentclass[a4paper, 12pt,oneside]{article}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{siunitx}
+\sisetup{input-digits = 0123456789\pi}
+\usepackage{amssymb}
+\usepackage{subcaption}
+\sisetup{separate-uncertainty = true}
+\usepackage{physics}
+\usepackage{extarrows}
+\usepackage{nicematrix}
+\usepackage{mathtools}
+\usepackage{wrapfig}
+\usepackage{dsfont}
+\AtBeginDocument{\RenewCommandCopy\qty\SI}
+\newcommand{\D}{\Delta}
+\newcommand{\afrac}[2]{\abs{\frac{#1}{#2}}}
+\newcommand{\e}{\mathrm{e}}
+\newcommand{\stilde}{\raise.17ex\hbox{$\scriptstyle\sim$}}
+\newcommand{\impliesnby}{\implies \hspace{-2.35em} \impliedby}
+\newcommand{\bfrac}[1]{\afrac{\D #1}{#1}}
+
+\usepackage[top=2.5cm, bottom=2cm, left=2cm, right=2cm]{geometry}
+\usepackage{amsmath}
+\usepackage[english]{babel}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[colorlinks,bookmarks=false,linkcolor=black,urlcolor=blue, citecolor=black]{hyperref}
+\usepackage[sorting=none, autocite=superscript]{biblatex}
+\addbibresource{bibliography/biblio.bib}
+\hypersetup{citecolor = blue}
+\usepackage{csquotes}
+\usepackage{verbatim}
+\usepackage{verbdef}
+
+\makeatletter
+\renewcommand{\section}{\@startsection {section}{1}{\z@}%
+             {-3.5ex \@plus -1ex \@minus -.2ex}%
+             {2.3ex \@plus.2ex}%
+             {\normalfont\normalsize\bfseries}}
+\renewcommand{\subsection}{\@startsection {subsection}{1}{\z@}%
+             {-3.5ex \@plus -1ex \@minus -.2ex}%
+
+             {2.3ex \@plus.2ex}%
+             {\normalfont\normalsize\bfseries}}
+\makeatother
+
+\parindent=0pt
+\begin{document}
+\title{\normalsize{Second Graded Assignment: ACP}}
+\date{\normalsize{May 26, 2025}}
+\author{\normalsize{Hugo Dutheil de la Rochère}}
+\maketitle
+  
+  \section{Exercise 1}
+  \textbf{Q 1.1}
+    The maximum corresponds to when all the lattice points where $i+j$ that are even are occupied, adding 1 to the count, and all the odd points are free, not subtracting to the count. Since half of the lattice points are occupied, we can clearly fit all our particles in the even lattice points which will form a checker board pattern. There will thus be all $N$ particles contributing $+1$ to the the structure factor : 
+    \begin{equation}
+      S(\pi, \pi) = \frac{1}{N^2} \left| \sum_{i,j} (-1)^{i+j}n_{ij}\right|^2 \implies max(S(\pi,\pi)) = \frac{1}{N^2} \left| \sum_{i+j \equiv \, 0 \, mod \, 2} 1 \right|^2 = 1
+    \end{equation}
+  Using the absolute value, another maximum appears when setting all the particles on points where $i+j$ is odd. The sum will equate to $-N$ and the absolute value along with the square will yield a similar result. The maxima of $S(\pi, \pi)$ are in two distinct configurations and correspond to $max(S(\pi,\pi)) = 1$. These are complementory configurations in checkerboard patterns.
+
+\section{Documentation}
+This section will give the signature and implementation of each function used.\\
+
+\textbf{1. Counting the neighbors} : \\
+\texttt{def countNeighbors(config: np.ndarray, i: int, j: int) -> int}
+\\ \\
+\textbf{Parameters} : 2D-array of the current grid configuration (config) and two integer coordinates (i and j) \\ \\
+\textbf{return value} : returns the amount of direct neighbors the site has (orthogonal directions, not diagonals) \\ \\
+\textbf{Workings} : Since the sites have value 1 or 0, the function simply adds the values of the neighboring sites as this sums to the number of occupied sites \\ \\
+ 
+
+
+\textbf{2. Total energy} : \\
+\texttt{def energy(config: np.ndarray) -> float }
+\\ \\
+\textbf{Parameters} :  2D-array of the current grid configuration (config)\\ \\
+\textbf{return value} : Total energy of all particles on the grid\\ \\
+\textbf{Workings} :  Goes through all the points on the grid, checks whether it's occupied. If it is, counts the number of direct neighbors and adds that to the energy since $V = 1$ and thus the added energy equals the amount of neighbors\\ \\
+  
+\textbf{3. Initialize grid} : \\
+\texttt{def initial\_random(L: int) -> np.ndarray }
+\\ \\
+\textbf{Parameters} :  Size of the side of the grid (L)\\ \\
+\textbf{return value} : 2D-array of size (L,L) filled with either 1s or 0s with a density of 0.5 uniformely randomly distributed \\ \\
+\textbf{Workings} :  Makes an $L^2$ sized array whose first half is filled with 1s and second half with 0s. The arrray is then shuffled using \textit{numpy.random.shuffle}, and finally reshaped into an (L,L) shaped 2D-array\\ \\
+
+\textbf{4. Suggest move} : \\
+\texttt{def propose\_move(config: np.ndarray) -> tuple[int, int, int, int] : }
+\\ \\
+\textbf{Parameters} :  2D-array of the current grid configuration (config)\\ \\
+\textbf{return value} : 4 integer coordinates corresponding too (in order) the column and row of the chosen particle, and the column and row of the chosen hole \\ \\
+\textbf{Workings} :  Chooses a particel and a hole (locus with no particle) at random that can be swapped (This does not make the swap, only suggests a possible swap). This is done by selecting a random locus (particle or hole), than selects a second locus and checks that they are not of the same nature (i.e. not two holes or two particles). Both loci are chosen using \textit{numpy.random.randint} between the values of $0$ and $L^2 -1$, then converts the integer into a pair of coordinates using a integer (whole) division to find the corresponding column, and a modulo to find the row.\\ \\
+
+\textbf{5. Local energy change} : \\
+\texttt{def delta\_energy(config: np.ndarray, i1: int, j1: int, i2: int, j2: int) -> float}
+\\ \\
+\textbf{Parameters} :  2D-array of the current grid, 2 pairs of coordinates corresponding to the current and new location of the chosen particle to be swapped in the order of column than row, and initial site than new site\\ \\
+\textbf{return value} : Change in energy between the current state and the swapped state\\ \\
+\textbf{Workings} :  subtracts the energy that the particle currently has and induces on its neighbors and adds the energy at its new locus and that of its new direct neighbors. This comes out to doubling the difference between the amount of new and old neighbors.\\ \\
+
+\textbf{6. Metropolis acceptance} : \\
+\texttt{def accept\_move ( delta\_E : float , beta : float ) -> bool}
+\\ \\
+\textbf{Parameters} :  difference in energy (delta\_E), $\beta =\frac{1}{k_b T}$ (beta)\\ \\
+\textbf{return value} : boolean indicating if the swap between a particle and a hole given the difference of energy\\ \\
+\textbf{Workings} :  Accepts the swap if $delta\_E < 0$, or, if the difference is positive, accepts anyway with a porbabilty of $P = e^{-\beta\D E}$ done using \textit{numpy.random.choice}, refuses the swap otherwise.\\ \\
+
+
+
+\textbf{7. Structure factor} : \\
+\texttt{def structure\_factor ( config : np.ndarray ) -> float }
+\\ \\
+\textbf{Parameters} : 2D-array of the current configuration (config) and $\beta = \frac{1}{k_b T}$ (beta) \\ \\
+\textbf{return value} : return $S$, the structure factor as described by the equation given in the instructions\\ \\
+\textbf{Workings} :  applies the negative sign to the coordinates that have an odd sum of coordinates, then takes the sum, squares it, and devides by $N^2$\\ \\
+
+\textbf{8. Single sweep} : \\
+\texttt{def metropolis\_sweep ( config : np.ndarray , beta : float ) -> tuple [ np.ndarray , float ]}
+\\ \\
+\textbf{Parameters} : 2D-array of the current configuration (config) and $\beta = \frac{1}{k_b T}$ (beta)\\ \\
+\textbf{return value} : returns the configuration after $L^2$ swaps, and the acceptance ration $\frac{Naccept}{L^2}$\\ \\
+\textbf{Workings} :  initializes a random configuration, performs $L^2$ swap proposals using \textit{propose\_swap} and applies them if they are accepted by \textit{accept\_move}\\ \\
+
+\end{document}
+
+% \textbf{} : \\
+% \texttt{}
+% \\ \\
+% \textbf{Parameters} :  \\ \\
+% \textbf{return value} : \\ \\
+% \textbf{Workings} :  \\ \\
