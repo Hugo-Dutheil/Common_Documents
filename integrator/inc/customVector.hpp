@@ -1,6 +1,7 @@
 #pragma once
 
 #include<vector>
+#include<string>
 
 
 class customVector {
@@ -21,4 +22,5 @@ public:
   customVector operator^(double const& power); 
   customVector operator^(customVector const& power); 
   std::vector<double> getData() const;
+  std::string operator<<(std::ofstream const& ofs) const;
 };

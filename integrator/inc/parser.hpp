@@ -49,21 +49,40 @@ private:
     std::string headStr;
 
     [[nodiscard]] inline std::optional<Token> peek(size_t ahead = 0) const {
+        /*
+        * Looks at the next token if it exists
+        */
         if(m_index+ahead >= currentExpr->tokenList.size()){return{};}
         return currentExpr->tokenList.at(m_index+ahead);
     }
 
     inline Token consume() {
+        /*
+        * Returns the current token and moves the index forward
+        */
         return currentExpr->tokenList.at(m_index++);
     }
 
     [[nodiscard]] inline std::optional<Token> previousToken(size_t const& before = 1) const {
+        /*
+        * Looks at the token <before> tokens before the current one if it exists
+        */
         if (m_index-before >= 0) return currentExpr->tokenList.at(m_index - before);
-        std::cerr << "Trying to access before 1st token\n";
+        std::cerr << "Trying to access before 1st token\n"; // TODO: This doesn't seem appropriate, just return nothing instead, it's already an optional
         exit(EXIT_FAILURE);
     }
 
     [[nodiscard]]  std::optional<std::unique_ptr<TokenNode>> createNodeFromOp (std::span<Token> const tokens, std::vector<TokenType> const& operators) const{
+        /*
+        * Creates a node from an operator by splitting it's LHS and RHS into children nodes. E.g. 1 + 2, 12*x - 3*y =>
+        *                       (+)                 (-)
+        *                      /  \               /    \
+        *                   (1)  (2)          (12*x)   (3*y)
+        *
+        * Note that this only splits on a single level but calls *parse_expr* on both its children to recursively construct the tree
+        * 
+        */
+
         size_t i = 0;
         std::cout << "Tokens size = " << tokens.size() << std::endl;
         while (i < tokens.size()) { // here I m reading through peek but peek is looking at the current expression and not the subspan, need to replace all the peek by manual .at() checks
@@ -87,7 +106,7 @@ private:
                     }
                 }
             }
-        i++;
+            i++;
         }
         return {};
 
@@ -96,29 +115,43 @@ private:
 
 
     size_t findRange(){
+        /*
+        * Parses the syntax for a parameter's range. Expected syntax:
+        * [<param_name>, start:end];
+        * Writes the C++ string associated to create a vector between <start> (included), <end> (included) 
+        * with Npoints steps between
+        */
         size_t counter(0);
-        m_index = 0;
+        m_index = 0; // Make sure we are at the start of the expression
         std::cout << exprs.size() << std::endl;
         currentExpr = new expression(exprs.at(0));
-        while (peek().has_value() && peek().value().type == TokenType::Lspar) {
+        while (peek().has_value() && peek().value().type == TokenType::Lspar) {             
+        // Loops over all the parameters by checking if after the last token of the previous declaration, 
+        // the next token is the start of a new one
 
-            expect(TokenType::Lspar);
-            std::string identifier = expect(TokenType::variable).value_or();
-            expect(TokenType::comma);
-            double beginRange = std::stof(*expect(TokenType::float_lit).value);
-            expect(TokenType::col);
-            double endRange = std::stof(*expect(TokenType::float_lit).value);
-            expect(TokenType::Rspar);
-            varRanges.push_back({identifier, {beginRange, endRange}});
-            ++counter;
+            expect(TokenType::Lspar);                                                 //[
+            std::string identifier = expect(TokenType::variable).value_or();          // <param_name>
+            expect(TokenType::comma);                                                 //,
+            double beginRange = std::stof(*expect(TokenType::float_lit).value);  // start
+            expect(TokenType::col);                                                   // :
+            double endRange = std::stof(*expect(TokenType::float_lit).value);    // end
+            expect(TokenType::Rspar);                                                 // ]
+
+            varRanges.push_back({identifier, {beginRange, endRange}});     // Register the parameter
+            
+            // move to the next expression, clean the previous one, and set the next one
+            ++counter;                                                
             delete currentExpr;
             currentExpr = new expression(exprs.at(counter));
+
             std::cout << "Found a new variable with declared range :" << counter << std::endl;
-            if(peek().has_value()) {
+
+            if(peek().has_value()) { // Check there is not extra tokens
                 std::cerr << "Error : not expecting anything after range delcaration\n";
                 exit(EXIT_FAILURE);
             }
-
+            
+            // Build the c++ array corresponding to the parameter
             std::string toWrite = "std::array<double, ";
             toWrite +=   std::to_string(Npoints);
             toWrite += "> ";
@@ -130,13 +163,16 @@ private:
             }
             toWrite +="};\n";
             rangeDeclarationStr += toWrite;
-            m_index = 0;
+            m_index = 0; // Set ourselves back to the start of the expression
         }
-        delete currentExpr;
+        delete currentExpr; // Clean up the last expression
         return counter;
     }
 
-    std::string parseGraphing (){
+    void parseGraphing (){
+        /* // TODO: detail this a bit further and clarify the structure
+        *  Parses a graphing expression. Expected syntax: graph[<expression to graph>]
+        */
         if(peek().has_value() && peek().value().type == TokenType::graph){
             consume(); // consume the graph token
             expect(TokenType::Lspar);
@@ -146,15 +182,19 @@ private:
             do {
                 if (peek().value().type == TokenType::Rspar) --parCounter;
                 if (peek().value().type == TokenType::Lspar) ++parCounter;
-                if(parCounter > 0) buffer.push_back(consume());
+                if(parCounter > 0) buffer.push_back(consume()); // Add token to the buffer and move forward
             } while (peek().has_value() && parCounter > 0);
             expect(TokenType::Rspar); // check that it exists with the parCounter being reached at 0 and not because we ran out of tokens
-            writeGraphing(parse_expr(buffer));
+            writeGraphing(parse_expr(buffer)); // Create the string
         }
+        return;
     }
 
     void parsePower() {
-
+        /* 
+        *  Parses a power expression. Expected syntax: base^exponent
+        *  Distinct from other operators since the RHS doesn't interact with the rest of the expression
+        */
         std::cout << "Parsing powers " << currentExpr->tokenList.size() << std::endl;
         std::cout.flush();
         m_index = currentExpr->tokenList.size()-1;
@@ -162,17 +202,21 @@ private:
         do{
             if(peek().has_value() && peek().value().type == TokenType::pow){
                 std::vector<Token> expr = {currentExpr->tokenList.at(m_index-1), currentExpr->tokenList.at(m_index + 1)};
+                // Remove the expression and change it to a power token
                 currentExpr->tokenList.erase(currentExpr->tokenList.begin()+ m_index -1, currentExpr->tokenList.begin()+m_index + 2);
                 currentExpr->tokenList.insert( currentExpr->tokenList.begin()+m_index -1, Token({.type = TokenType::pow, .expr = new std::vector<Token>(expr)}));
                 --m_index;
             }
-        } while(m_index == 0 ? m_index= 0 : m_index--);
+        } while(m_index == 0 ? m_index= 0 : m_index--); // TODO: Is this normal?
     }
 
 
 
     void parseFact() {
-
+        /* 
+        *  Parses a factorial expression. Expected syntax: var!
+        *  Distinct from other operators since the RHS doesn't interact with the rest of the expression
+        */
         std::cout << "Parsing factorials " << currentExpr->tokenList.size() << std::endl;
         std::cout.flush();
         m_index = currentExpr->tokenList.size()-1;
@@ -180,14 +224,16 @@ private:
         do{
             if(peek().has_value() && peek().value().type == TokenType::fact){
                 std::vector<Token> expr = {currentExpr->tokenList.at(m_index-1)};
+                // Remove the expression and move it to a factorial token
                 currentExpr->tokenList.erase(currentExpr->tokenList.begin()+ m_index -1, currentExpr->tokenList.begin()+m_index+1);
                 currentExpr->tokenList.insert( currentExpr->tokenList.begin()+m_index -1, Token({.type = TokenType::fact, .expr = new std::vector<Token>(expr)}));
                 --m_index;
             }
-        } while(m_index == 0 ? m_index= 0 : m_index--);
+        } while(m_index == 0 ? m_index= 0 : m_index--); // TODO: Is this normal?
     }
 
 public:
+
 
     explicit Parser(std::vector<Token> tokens) : m_tokens(std::move(tokens)){
         if(!m_tokens.empty()){
@@ -256,7 +302,7 @@ public:
         std::cout << "Parsing expression\n";
         std::cout.flush();
         if (tokens.size() > 1){
-
+            // Split to ensure priority of operations: splitting last <=> evaluated first
             std::cout << "Searching for + and - ...\n" ;
             if(auto root1 = createNodeFromOp(tokens, {TokenType::add, TokenType::sub})){
                 return std::move(*root1);
@@ -276,6 +322,9 @@ public:
 
 
     void parsePar (std::vector<Token>& tokens){
+        /*
+        * Parses parenthesis to split into expressions to evaluate
+        */
         std::cout << "Parsing parenthesis\n";
         std::cout.flush();
         for (size_t i(0); i < tokens.size(); ++i) {
@@ -301,6 +350,9 @@ public:
     }
 
     void parseFunctions (){
+        /*
+        * Parses for functions to switch them to the correct token
+        */
         std::cout << "Parsing functions " << currentExpr->tokenList.size() << std::endl;
         std::cout.flush();
         m_index = currentExpr->tokenList.size()-1;
@@ -333,6 +385,9 @@ public:
     }
 
     void parseDeclaration(){
+        /*
+        * Parses variable decalarations. Expected syntax: Let myVar = myValue;
+        */
         m_index = 0;
         if (peek().has_value() && peek().value().type == TokenType::Let){
             consume(); //consume the 'Let'
@@ -351,6 +406,9 @@ public:
 
 
     void ParsePrint (){
+        /*
+        * Parses for print statements
+        */
         m_index = 0;
         if(peek().has_value() && peek().value().type == TokenType::print){
             consume(); //consume the print
@@ -364,6 +422,9 @@ public:
     }
 
     inline Token expect(TokenType type) {
+        /*
+        * Peak the next token and verify that the type matches the expected one
+        */
         if(!peek().has_value() || peek().value().type != type) {
             std::cerr << "Error : not expecting : "  << static_cast<int>(m_tokens.at(m_index).type) << " (was expecting " << static_cast<int>(type) << ")" << std::endl;
             exit(EXIT_FAILURE);
@@ -371,24 +432,33 @@ public:
         return consume();
     }
 
-    void expect(std::vector<TokenType> types) {
+    inline Token expect(std::vector<TokenType> types) {
+        /*
+        * Peak the next token and verify that the type matches one of the expected ones
+        */
         for (auto type : types){
             if(peek().has_value() && peek().value().type == type) {
-                consume();
+                return consume();
                 break;
             }
         }
         std::cerr << "Error : expecting another type\n";
         exit(EXIT_FAILURE);
+        return{};
     }
 
     inline bool isoperator(TokenType const& token) const{
-        return token==TokenType::add || token==TokenType::sub || token==TokenType::mult || token==TokenType::div ||
-        token==TokenType::pow;
+        /*
+        * Returns whether the token is a fundamental operator
+        */
+        return token==TokenType::add || token==TokenType::sub || token==TokenType::mult || token==TokenType::div;
     }
 
     inline bool isFunc(TokenType const& token) const{
-        return  token==TokenType::log || token==TokenType::exp;
+        /*
+        * Matches token to all function tokens
+        */
+        return  token==TokenType::log || token==TokenType::exp; // TODO: make this more scalable to add functions
     }
 
     std::string writeInCfile() const {
@@ -406,6 +476,9 @@ public:
     }
 
     bool isARangeVar(std::string const& ident)const{
+        /*
+        * Matches the identifier to all known variables 
+        */
         for(auto const& var : varRanges){
             if(ident == var.first) return true;
         }

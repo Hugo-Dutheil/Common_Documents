@@ -28,7 +28,7 @@ double fact(double const& x){
     std::cout << "x left = " << xLeft << std::endl;
     if(xLeft == 0) return res;
     //methode de Simpson
-    for (int i (0); i <= ABSN; ++i){
+    for (int i (0); i <= MSN; ++i){
         res += ((exp(-i)*pow(i, xLeft) + 4.*(exp(-(i+.5))*pow(i+.5, xLeft))) + exp(-(i+1.))*pow(i+1., xLeft))/(6.*ABSN);
         std::cout << res << std::endl;
     }
@@ -71,7 +71,7 @@ double risingFact(double const& a, double const& n){
         double res (0);
         double n (0.);
         std::cout  << "Entered evaluation\n";
-        while (n < ABSN) {
+        while (n < MSN) {
             std::cout << "iteration " << n <<" " << res <<  std::endl;
             double interRes = 1.;
             for(auto const& coef : top){

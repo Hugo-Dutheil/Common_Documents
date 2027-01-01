@@ -22,9 +22,9 @@ customVector w = customVector({5})*z+x;
 customVector exponentiel = customVectorCM::exp(x)*(CM::fact(({4}))/({4.5}))+1.^2;
 std::cout << exponentiel << "\n";
 
-for (auto const& z : z){
+for (auto const& _z : z){
  
-for (auto const& x : x){
+for (auto const& _x : x){
  customVector x = customVector({1});
 customVector w = customVector({5})*z+x;
 customVector exponentiel = customVectorCM::exp(x)*(CM::fact(({4}))/({4.5}))+1.^2;
@@ -32,7 +32,7 @@ std::cout << exponentiel << "\n";
 
 }
 }
-for (auto const& x : x){
+for (auto const& _x : x){
  customVector x = customVector({1});
 customVector w = customVector({5})*z+x;
 customVector exponentiel = customVectorCM::exp(x)*(CM::fact(({4}))/({4.5}))+1.^2;

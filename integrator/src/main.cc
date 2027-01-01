@@ -1,3 +1,9 @@
+/*
+* HANDLES FINDING AND INITIALIZING THE OUTPUT FILE
+* CREATES THE TOKENIZER AND LEXER AND CALLS THEM 
+* ON THE INPUT FILE
+*/
+
 #include <array>
 #include <cstddef>
 #include <cstdlib>
@@ -27,7 +33,19 @@ void writeInfoFile(std::ofstream& INFO_FILE,
 }
 
 std::string createAloop (std::string const& toInsert, std::vector<std::string> const& depends, size_t counter = 0){
-    std::string str = "\nfor (auto const& " + depends.at(counter) + " : " + depends.at(counter) +"){\n ";
+    /* Creates a loop with the following syntax
+    *  for (auto const& _<dependence #1> : <dependence #1>){ 
+    *     for (auto const& _<dependence #2> : <dependence #2>){ 
+    *       ...
+    *             ){
+    *                 <toInsert>
+    *             }
+    *       ...
+    *     }
+    *  }
+    *  By recursively calling itself with an iterator to keep track of the depth
+    */
+    std::string str = "\nfor (auto const& _" + depends.at(counter) + " : " + depends.at(counter) +"){\n ";
     ++counter;
     if(!(counter >= depends.size())){
         str += createAloop( toInsert, depends, counter);
@@ -39,9 +57,13 @@ std::string createAloop (std::string const& toInsert, std::vector<std::string> c
 }
 
 std::string evaluationString (std::string const& iterator, size_t iterations, std::string const& toInsert){
-
+ // TODO: what is this suppose to do?
 }
+
 void addToCounter (std::string const& dep, std::vector<std::pair<std::string, std::vector<std::string>>>& possibleIdent) {
+  /*
+  * TODO: come back and check exactly what it maps
+  */
   for (auto& ident : possibleIdent){
     if(dep == ident.first){
       ident.second.push_back(dep);

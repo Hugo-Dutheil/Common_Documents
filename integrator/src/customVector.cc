@@ -5,13 +5,13 @@
 #include<iostream>
 #include<cmath>
 
-void checkZeros(customVector const& toCheck ){
-for(auto const& element : toCheck.getData()){
-    if(element < epsilon && element > -epsilon ){
-      std::cerr << "Error : Attempted to divide by 0. abort.\n";
-      exit(EXIT_FAILURE);
+void checkZeros(customVector const& toCheck){
+  for(auto const& element : toCheck.getData()){
+      if(element < epsilon && element > -epsilon ){
+        std::cerr << "Error : Attempted to divide by 0. abort.\n";
+        exit(EXIT_FAILURE);
+      }
     }
-  }
 }
 void checkZeros(double const& toCheck ){
   if(toCheck < epsilon && toCheck > -epsilon ){
@@ -108,4 +108,15 @@ customVector customVector::operator^(customVector const& power){
     ret.vect.at(i) = pow(this->vect.at(i), power.vect.at(0));
   }
   return ret;
+}
+
+std::string customVector::operator<<(std::ofstream const& ofs) const {
+  std::string str = "{";
+  for (size_t i(0); i < this->vect.size() - 1; ++i){
+    str += std::to_string(this->vect.at(i));
+    str += ",";
+  } 
+  str += std::to_string(this->vect.at(this->vect.size()-1));
+  str += "}";
+  return str;
 }

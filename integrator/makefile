@@ -1,35 +1,41 @@
-CXX = g++
-CC  = $(CXX)
+INC_DIR	:= inc
+SRC_DIR	:= src
+OBJ_DIR	:= obj
+BIN_DIR	:= bin
+OUT_DIR := cpp_output
 
-CXXFLAGS = -std=c++23  # C++11, ou autre suivant vos préférences
 
-# Partie commentée : choisissez les options que vous voulez avoir
-#                    en décommentant la/les lignes correspondantes
-#
-# CXXFLAGS += -pedantic -Wall       # pour les purs et durs
-CXXFLAGS += -g                  # pour debugger
-CXXFLAGS += -O2                 # pour optimiser la vitesse
+CC				:= g++
+CPPFLAGS	:= -I$(INC_DIR)
+CXXFLAGS	:= -std=c++23 -g -O2 -MMD -MP
+LDLIBS		:= -lm
 
-main_binaries=main
-output_binaries=outputFile
+EXE	:= $(BIN_DIR)/main
+SRC	:= $(wildcard $(SRC_DIR)/*.cc)
+OBJ	:= $(SRC:$(SRC_DIR)/%.cc=$(OBJ_DIR)/%.o)
+OUT := $(OUT_DIR)/outputFile
 
-all: $(main_binaries)
+.PHONY: all clean
 
-customVector.o: customVector.cc customVector.hpp constants.hpp
+all: $(EXE)
 
-customMath.o: customMath.cpp customMath.hpp constants.hpp
+$(EXE): $(OBJ) | $(BIN_DIR)
+	$(CC) $^ $(LDLIBS) -o $@
 
-tokenToC.o: tokenToC.cpp tokenToC.hpp node.hpp tokenization.hpp TokensToFunc.hpp constants.hpp parser.hpp
+$(OBJ_DIR)/%.o: $(SRC_DIR)/%.cc | $(OBJ_DIR)
+	$(CC) $(CPPFLAGS) $(CXXFLAGS) -c $< -o $@
 
-main.o: main.cc tokenization.hpp parser.hpp constants.hpp
+$(BIN_DIR) $(OBJ_DIR) $(OUT_DIR):
+	mkdir -p $@
 
-main: main.o tokenToC.o customMath.o customVector.o
+$(OUT_DIR)/outputFile.o: $(OUT_DIR)/outputFile.cc
+	$(CC) $(CPPFLAGS) $(CXXFLAGS) -c $< -o $@
 
-outputFile.o: outputFile.cc customMath.hpp
+$(OUT_DIR)/outputFile: $(OUT_DIR)/outputFile.o $(OBJ_DIR)/customMath.o
 
-outputFile: outputFile.o customMath.o
+output: $(OUT)
 
-.PHONY: clean
 clean:
-	rm -f $(main_binaries) *.o
-	rm -f $(output_binaries) *.o
+	@$(RM) -rv $(BIN_DIR) $(OBJ_DIR)
+
+-include $(OBJ:.o=.d)

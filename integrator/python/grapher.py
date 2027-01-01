@@ -13,9 +13,9 @@ plt.switch_backend('TkAgg')
 ############## Variables ###############
 ########################################
 
-EXECUTABLE = "./main"
+EXECUTABLE = "./bin/main"
 INPUT_FILE_NAME = sys.argv[1]
-OUTPUT_FILE = "outputFile.cc"
+OUTPUT_FILE = "cpp_output/outputFile.cc"
 VARFILE_ENDING = "_results.OUT"
 VARS = []
 PARAMS = []
@@ -28,27 +28,29 @@ PARAM_DEPEND = []
 ########################################
 
 def sepeterateLine (buff : str):
-    retBuff = []
-    tempBuff = ""
-    i = 0
-    print(len(buff))
-    while i != len(buff) :
-        if buff[i] == ',' or i == len(buff)-1:
-            retBuff.append(tempBuff)
-            tempBuff = ""
-        else :
-            tempBuff += buff[i] 
-            print(tempBuff)
-        i += 1
-    if len(retBuff) > 1 :
-     if  retBuff[1].isdigit():
+    retBuff = buff.split(",")
+
+    if len(retBuff) > 1 and retBuff[1].isdigit():
          return retBuff, "var" 
+
     return retBuff, "param" 
 
 def deleteOutputFiles() :
-    deleteCmd = "rm -f *.OUT"
+    deleteCmd = "rm -f *.OUT" # TODO: maybe change this to be less dangerous
     subprocess.run(deleteCmd, shell=True)
     return 
+
+########################################
+########### Execute files ##############
+########################################
+
+print("Executing...")
+cmd = ""
+cmd += f"{EXECUTABLE} {INPUT_FILE_NAME};"  # execute main 
+cmd += f"make output;"                     # compile the output file
+cmd += str(OUTPUT_FILE)                    # execute output
+subprocess.run(cmd, shell=True)
+
 
 ########################################
 ######### check file presence ##########
@@ -69,14 +71,6 @@ if (not os.path.isfile(os.path.abspath(INPUT_FILE_NAME))) or (not INPUT_FILE_NAM
     print("Error (from python) : given input is not a valid file\n")
     sys.exit(1)
 
-########################################
-########### Execute filed ##############
-########################################
-
-cmd = f"{EXECUTABLE} {INPUT_FILE_NAME};"# execute main 
-cmd +=f"make outputFile;"                    # compile the output file
-cmd +=f"./outputFile"                        # execute output
-subprocess.run(cmd, shell=True)
 
 ########################################
 ####### Analyse the output file ########

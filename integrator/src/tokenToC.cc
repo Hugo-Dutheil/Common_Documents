@@ -53,15 +53,16 @@ std::string tokenToC (Token const& token){
         }
         case TokenType::variable : return token.value_or();
 
-        case TokenType::Let : return "customVector icic ";
+        case TokenType::Let : return "customVector icic "; // TODO : check if this is typo
         case TokenType::comma : return ",";
-        case TokenType::equal : return " = ({";
+        case TokenType::equal : return " = ({";// TODO : check syntax
 
-        default: std::cerr << "Error : could not write provided token\n";
+        default: break;
 
     }
-    std::cerr << "Error : could not convert token to C++\n";
+    std::cerr << "Error : convert token to C++\n";
     exit(EXIT_FAILURE);
+    return ""; // Should never be reached
 }
 
 std::string nodesToC(Node* const root){
